@@ -1,0 +1,3501 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LPI Linux Essentials (010-200) Interactive Academy | EN & မြန်မာ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            myanmar: ['Noto Sans Myanmar', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+    }
+    .myanmar-text {
+      font-family: 'Noto Sans Myanmar', 'Inter', sans-serif;
+      line-height: 1.75;
+    }
+    /* Custom scrollbar for terminal and lesson panels */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.7);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(16, 185, 129, 0.7);
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink {
+      animation: blink 1s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen flex flex-col overflow-hidden selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-slate-900/95 border-b border-slate-800 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0 z-30">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300" aria-label="Toggle Curriculum Menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+          <span class="font-mono font-bold text-slate-950 text-sm">&gt;_</span>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-sm sm:text-base tracking-tight text-white truncate">LPI Linux Essentials <span class="text-emerald-400 font-mono text-xs bg-emerald-500/10 border border-emerald-500/30 px-1.5 py-0.5 rounded-md">010-200</span></h1>
+          </div>
+          <p id="headerSubtitle" class="text-[11px] text-slate-400 truncate hidden sm:block">Interactive Open Source & Bash Lab Academy</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Mode Switcher (Lessons vs Practice Exam) -->
+    <div class="hidden md:flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800">
+      <button id="modeLearnBtn" onclick="switchView('learn')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white shadow">
+        <span data-i18n="navLearn">Interactive Lessons</span>
+      </button>
+      <button id="modeQuizBtn" onclick="switchView('quiz')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
+        <span data-i18n="navQuiz">010-200 Practice Exam</span>
+      </button>
+    </div>
+
+    <!-- Right Controls: Progress, Dual Mode, Language Switcher -->
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- Fun Tips & Easter Eggs Drawer Button -->
+      <button onclick="openTipsModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition" title="Fun Linux Tips & Easter Eggs">
+        <span>💡</span>
+        <span class="hidden md:inline" data-i18n="tipsBtnLabel">Fun Tips & Secrets</span>
+        <span id="eggProgressBadge" class="font-mono text-[11px] bg-slate-950/80 text-emerald-400 px-1.5 py-0.5 rounded-md border border-slate-700/80">🥚 0/10</span>
+      </button>
+
+      <!-- Lab Progress Pill -->
+      <div class="hidden sm:flex items-center gap-2 bg-slate-800/80 border border-slate-700/80 px-2.5 py-1.5 rounded-xl text-xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span class="text-slate-300" data-i18n="labsLabel">Labs:</span>
+        <span id="labProgressBadge" class="font-mono font-bold text-emerald-400">0/5</span>
+      </div>
+
+      <!-- Bilingual Dual View Toggle -->
+      <button id="dualLangBtn" onclick="toggleDualMode()" title="Show Both English & Myanmar Together" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border border-slate-700 bg-slate-800/70 hover:bg-slate-800 text-slate-300 transition">
+        <span>EN + မြန်မာ</span>
+      </button>
+
+      <!-- EN | MM Switcher -->
+      <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800">
+        <button id="langEnBtn" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-cyan-600 text-white">EN</button>
+        <button id="langMmBtn" onclick="setLanguage('mm')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white myanmar-text">မြန်မာ</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Sub-Bar for Learn/Quiz -->
+  <div class="md:hidden bg-slate-900 border-b border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800 w-full">
+      <button id="mobileLearnBtn" onclick="switchView('learn')" class="flex-1 py-1 rounded-md text-xs font-semibold bg-emerald-600 text-white">
+        <span data-i18n="navLearn">Lessons & Lab</span>
+      </button>
+      <button id="mobileQuizBtn" onclick="switchView('quiz')" class="flex-1 py-1 rounded-md text-xs font-semibold text-slate-400">
+        <span data-i18n="navQuiz">Practice Exam</span>
+      </button>
+    </div>
+    <button id="mobileTermToggle" onclick="toggleMobileTerminal()" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-emerald-500/40 text-emerald-400 font-mono text-xs shrink-0">
+      &gt;_ Shell
+    </button>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- Sidebar: LPI 010-200 Topics -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-slate-900 border-r border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+      <div class="p-3.5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400" data-i18n="curriculumHeader">LPI 010-200 Syllabus</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5" data-i18n="curriculumSub">5 Official Exam Objectives</p>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="topicList" class="flex-1 overflow-y-auto p-2.5 space-y-2">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Reset Progress Footer -->
+      <div class="p-3 border-t border-slate-800 bg-slate-900/90 flex items-center justify-between text-xs">
+        <a href="https://learning.lpi.org/en/learning-materials/010-200/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300 underline flex items-center gap-1">
+          <span data-i18n="officialRef">LPI Official Guide</span>
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+        <button onclick="resetAllProgress()" class="text-slate-500 hover:text-rose-400 transition" data-i18n="resetBtn">Reset</button>
+      </div>
+    </aside>
+
+    <!-- Backdrop for Mobile Sidebar -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden"></div>
+
+    <!-- Main Split View: Content Pane + Interactive Linux Terminal -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+      <!-- Left/Top Pane: Lesson Viewer OR Quiz Viewer -->
+      <section id="contentPane" class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-950/90 border-b lg:border-b-0 lg:border-r border-slate-800">
+        <!-- Lesson Content Container -->
+        <div id="lessonContainer" class="max-w-3xl mx-auto space-y-6 pb-10">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Quiz Content Container -->
+        <div id="quizContainer" class="max-w-3xl mx-auto hidden pb-10">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Right/Bottom Pane: Interactive Linux Bash Shell Simulator -->
+      <section id="terminalPane" class="w-full lg:w-[46%] xl:w-[48%] h-[46vh] lg:h-auto bg-[#0b0f17] flex flex-col shrink-0 transition-all duration-200">
+        <!-- Terminal Header Bar -->
+        <div class="bg-slate-900 border-b border-slate-800 px-3 py-2 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+            </div>
+            <span class="font-mono text-xs text-slate-300 ml-1">bash — student@lpi-lab:<span id="termHeaderCwd" class="text-emerald-400">~</span></span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button onclick="runCommandInTerminal('help')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-cyan-300 border border-slate-700 transition">
+              help
+            </button>
+            <button onclick="resetFilesystem()" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-amber-300 border border-slate-700 transition" title="Reset Virtual Filesystem">
+              reset-fs
+            </button>
+            <button onclick="clearTerminal()" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300 border border-slate-700 transition">
+              clear
+            </button>
+            <button id="expandTermBtn" onclick="toggleTerminalExpand()" class="hidden lg:inline-flex px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300 border border-slate-700 transition" title="Expand/Restore Terminal">
+              ⤢
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Command Bar for Touch / Mobile Friendly Testing -->
+        <div class="bg-slate-900/60 border-b border-slate-800/80 px-2.5 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0">
+          <span class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold shrink-0" data-i18n="quickCmds">Quick:</span>
+          <button onclick="runCommandInTerminal('pwd')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-emerald-900/40 text-emerald-300 border border-slate-700 font-mono text-[11px] shrink-0">pwd</button>
+          <button onclick="runCommandInTerminal('ls -la')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-emerald-900/40 text-emerald-300 border border-slate-700 font-mono text-[11px] shrink-0">ls -la</button>
+          <button onclick="runCommandInTerminal('cat /etc/os-release')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-emerald-900/40 text-emerald-300 border border-slate-700 font-mono text-[11px] shrink-0">os-release</button>
+          <button onclick="runCommandInTerminal('uname -a')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-emerald-900/40 text-emerald-300 border border-slate-700 font-mono text-[11px] shrink-0">uname -a</button>
+          <button onclick="runCommandInTerminal('free -h && df -h')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-emerald-900/40 text-emerald-300 border border-slate-700 font-mono text-[11px] shrink-0">free & df</button>
+          <button onclick="runCommandInTerminal('id')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-emerald-900/40 text-emerald-300 border border-slate-700 font-mono text-[11px] shrink-0">id</button>
+        </div>
+
+        <!-- Terminal Output Scrollback -->
+        <div id="terminalOutput" onclick="focusTerminalInput()" class="flex-1 overflow-y-auto p-3.5 font-mono text-xs sm:text-[13px] leading-relaxed space-y-1.5 cursor-text">
+          <!-- Initial Welcome Banner injected by JS -->
+        </div>
+
+        <!-- Terminal Active Prompt Input -->
+        <div class="p-3 bg-[#080b12] border-t border-slate-800/90 flex items-center gap-2 shrink-0">
+          <span id="terminalPrompt" class="font-mono text-xs sm:text-[13px] text-emerald-400 font-semibold shrink-0 select-none">student@lpi-lab:~$</span>
+          <input
+            id="terminalInput"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Type a Linux command (e.g., ls -la, help)..."
+            class="flex-1 bg-transparent text-slate-100 font-mono text-xs sm:text-[13px] focus:outline-none placeholder-slate-600"
+          />
+          <button onclick="submitTerminalInput()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-semibold shrink-0">
+            Run ↵
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toastBanner" class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-slate-900 border border-emerald-500/60 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <p id="toastMessage" class="text-xs font-medium"></p>
+  </div>
+
+  <!-- Fun Linux Tips & Easter Eggs Modal -->
+  <div id="tipsModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-900/95">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🐧</span>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white" data-i18n="tipsModalTitle">Linux Pro Tips & Hidden Terminal Easter Eggs</h2>
+            <p class="text-xs text-slate-400" data-i18n="tipsModalSub">Master terminal shortcuts and uncover 10 classic Unix/Linux surprises!</p>
+          </div>
+        </div>
+        <button onclick="closeTipsModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Tabs -->
+      <div class="px-5 pt-3 border-b border-slate-800 flex items-center gap-2 bg-slate-950/60 overflow-x-auto">
+        <button id="tabTipsBtn" onclick="switchTipsTab('tips')" class="px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-amber-400 text-amber-300 bg-slate-900 shrink-0">
+          💡 <span data-i18n="tabTips">10+ Pro Shortcuts & Tips</span>
+        </button>
+        <button id="tabEggsBtn" onclick="switchTipsTab('eggs')" class="px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-white shrink-0">
+          🥚 <span data-i18n="tabEggs">Easter Eggs Guide</span> (<span id="modalEggCounter">0/10</span>)
+        </button>
+        <button id="tabQuotesBtn" onclick="switchTipsTab('quotes')" class="px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-white shrink-0">
+          💬 <span data-i18n="tabQuotes">Iconic Linux Quotes</span>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div id="tipsModalBody" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. BILINGUAL UI TRANSLATIONS (ENGLISH & MYANMAR)
+     *************************************************************************/
+    const UI_STRINGS = {
+      en: {
+        navLearn: "Lessons & Lab",
+        navQuiz: "010-200 Practice Exam",
+        labsLabel: "Labs:",
+        tipsBtnLabel: "Fun Tips & Secrets",
+        tipsModalTitle: "Linux Pro Tips & Hidden Terminal Easter Eggs",
+        tipsModalSub: "Master everyday Bash productivity tricks and discover 10 classic Unix/Linux Easter eggs!",
+        tabTips: "10+ Pro Shortcuts & Tips",
+        tabEggs: "Easter Eggs Guide",
+        tabQuotes: "Iconic Linux Quotes",
+        quoteBannerTitle: "Linux & Open Source Wisdom",
+        nextQuoteBtn: "Next Quote ↻",
+        quoteToCowsayBtn: "Print via Tux",
+        didYouKnow: "Did You Know? • Linux Pro Tip",
+        nextTipBtn: "Next Tip ↻",
+        allTipsBtn: "View All & Easter Eggs",
+        eggDiscoveredToast: "🥚 Easter Egg Unlocked!",
+        curriculumHeader: "LPI 010-200 Syllabus",
+        curriculumSub: "5 Official Exam Objectives",
+        officialRef: "LPI 010-200 Docs",
+        resetBtn: "Reset",
+        quickCmds: "Quick:",
+        tryInTerm: "Try in Shell",
+        labChallengeTitle: "Hands-On Lab Verification",
+        verifyLabBtn: "Verify Lab Task",
+        labCompletedBadge: "Completed ✓",
+        labPendingBadge: "In Progress",
+        prevLesson: "← Previous Lesson",
+        nextLesson: "Next Lesson →",
+        keyCommandsTitle: "Essential Commands & Examples",
+        examWeight: "Exam Weight:",
+        quizTitle: "LPI Linux Essentials (010-200) Practice Exam",
+        quizSubtitle: "Test your knowledge across all 5 LPI objectives with instant bilingual explanations.",
+        submitQuizBtn: "Submit & Grade Exam",
+        retakeQuizBtn: "Retake Practice Exam",
+        scoreResult: "Your Score:",
+        explanationLabel: "Explanation:",
+        fsResetToast: "Virtual Linux filesystem reset to default state.",
+        progressResetToast: "All lesson, lab, and quiz progress has been reset.",
+        labSuccessToast: "Lab verified! Great job mastering this Linux task.",
+        labFailToast: "Not quite yet — check the lab requirements and try again in the shell."
+      },
+      mm: {
+        navLearn: "သင်ခန်းစာနှင့် လက်တွေ့ခန်း",
+        navQuiz: "010-200 စာမေးပွဲလေ့ကျင့်ခန်း",
+        labsLabel: "လက်တွေ့ပြီးစီးမှု:",
+        tipsBtnLabel: "အသုံးဝင် လျှို့ဝှက်ချက်များ",
+        tipsModalTitle: "Linux လျှို့ဝှက်နည်းလမ်းများနှင့် Terminal Easter Eggs များ",
+        tipsModalSub: "Bash အမြန်သုံးနည်းလမ်းများနှင့် ဂန္ထဝင် Linux Easter Egg (၁၀) ခုကို စမ်းသပ်ရှာဖွေပါ!",
+        tabTips: "အသုံးဝင် နည်းလမ်း (၁၀) ခုကျော်",
+        tabEggs: "Easter Eggs လမ်းညွှန်",
+        tabQuotes: "Linux ဂန္ထဝင် အဆိုအမိန့်များ",
+        quoteBannerTitle: "Linux နှင့် Open Source ဒဿနအဆိုအမိန့်များ",
+        nextQuoteBtn: "နောက်အဆိုအမိန့် ↻",
+        quoteToCowsayBtn: "Tux ဖြင့်ဖော်ပြမည်",
+        didYouKnow: "သင်သိပါသလား? • Linux အကြံပြုချက်",
+        nextTipBtn: "နောက်တစ်ခု ↻",
+        allTipsBtn: "အားလုံးနှင့် Easter Eggs ကြည့်ရန်",
+        eggDiscoveredToast: "🥚 Easter Egg အသစ်တစ်ခု ရှာတွေ့ပါပြီ!",
+        curriculumHeader: "LPI 010-200 သင်ရိုးညွှန်းတမ်း",
+        curriculumSub: "တရားဝင် စာမေးပွဲခေါင်းစဉ် (၅) ခု",
+        officialRef: "LPI တရားဝင်စာအုပ်",
+        resetBtn: "ပြန်စမည်",
+        quickCmds: "အမြန်သုံး:",
+        tryInTerm: "Shell တွင်စမ်းမည်",
+        labChallengeTitle: "လက်တွေ့စမ်းသပ်မှု စစ်ဆေးခြင်း (Hands-On Lab)",
+        verifyLabBtn: "လက်တွေ့ပြီးစီးမှု စစ်ဆေးမည်",
+        labCompletedBadge: "အောင်မြင်ပြီး ✓",
+        labPendingBadge: "လုပ်ဆောင်ရန်ကျန်",
+        prevLesson: "← ရှေ့သင်ခန်းစာ",
+        nextLesson: "နောက်သင်ခန်းစာ →",
+        keyCommandsTitle: "အဓိက Command များနှင့် ဥပမာများ",
+        examWeight: "စာမေးပွဲအမှတ်ပေးနှုန်း:",
+        quizTitle: "LPI Linux Essentials (010-200) လေ့ကျင့်ခန်းစာမေးပွဲ",
+        quizSubtitle: "LPI ခေါင်းစဉ် (၅) ခုလုံးအတွက် မေးခွန်းများကို ဖြေဆိုပြီး အဖြေရှင်းလင်းချက်များကို လေ့လာပါ။",
+        submitQuizBtn: "အဖြေစစ်ဆေးမည်",
+        retakeQuizBtn: "ပြန်လည်ဖြေဆိုမည်",
+        scoreResult: "ရရှိသောအမှတ်:",
+        explanationLabel: "ရှင်းလင်းချက်:",
+        fsResetToast: "Linux ဖိုင်စနစ်ကို မူလအခြေအနေသို့ ပြန်လည်သတ်မှတ်ပြီးပါပြီ။",
+        progressResetToast: "သင်ခန်းစာနှင့် လက်တွေ့မှတ်တမ်းအားလုံးကို ပြန်လည်သတ်မှတ်ပြီးပါပြီ။",
+        labSuccessToast: "လက်တွေ့သင်ခန်းစာ အောင်မြင်ပါသည်! ဂုဏ်ယူပါတယ်။",
+        labFailToast: "လိုအပ်ချက် မပြည့်စုံသေးပါ — ညွှန်ကြားချက်အတိုင်း Shell တွင် ထပ်မံစမ်းသပ်ပါ။"
+      }
+    };
+
+    /*************************************************************************
+     * 1B. FUN LINUX TIPS & PRO SHORTCUTS DATA (BILINGUAL EN & MM)
+     *************************************************************************/
+    const LINUX_TIPS = [
+      {
+        title: { en: "Re-run the last command with sudo (sudo !!)", mm: "နောက်ဆုံး Command ကို sudo ဖြင့် ပြန်Run ခြင်း (sudo !!)" },
+        desc: {
+          en: "Forgot 'sudo' when editing a system file? Instead of retyping the whole line, type 'sudo !!' — Bash expands '!!' to your previous command.",
+          mm: "စနစ်ဖိုင်တစ်ခုကို ပြင်ဆင်ရာတွင် 'sudo' ထည့်ရန် မေ့သွားပါက အစအဆုံး ပြန်ရိုက်စရာမလိုဘဲ 'sudo !!' ဟု ရိုက်လိုက်ရုံဖြင့် ရှေ့ဆုံး Command ကို sudo ထည့်ပြီး ပြန်Run ပေးသည်။"
+        },
+        cmd: "sudo !!"
+      },
+      {
+        title: { en: "Jump back to your previous directory (cd -)", mm: "ယခင်ရောက်ခဲ့သော Directory သို့ ချက်ချင်းပြန်သွားခြင်း (cd -)" },
+        desc: {
+          en: "Just like the 'Back' button in a web browser, 'cd -' toggles you immediately back to the previous working directory you were in.",
+          mm: "Web browser မှ Back ခလုတ်ကဲ့သို့ 'cd -' ကိုရိုက်လိုက်ပါက ယခင်ရောက်ရှိခဲ့သော Directory လမ်းကြောင်းဆီသို့ ချက်ချင်း ပြန်ရောက်သွားမည်။"
+        },
+        cmd: "cd /var/log && cd - "
+      },
+      {
+        title: { en: "Brace Expansion Magic ({1..5} & {a,b,c})", mm: "Brace Expansion ဖြင့် ဖိုင်အများအပြား တစ်ပြိုင်နက်ဖန်တီးခြင်း" },
+        desc: {
+          en: "Bash can generate sequences automatically! Use 'touch log_{1..5}.txt' to create 5 numbered files in one millisecond.",
+          mm: "Bash တွင် တွန့်ကွင်း {1..5} ကိုသုံးပြီး 'touch log_{1..5}.txt' ဟု ရိုက်လိုက်ရုံဖြင့် ဖိုင် (၅) ဖိုင်ကို တစ်ပြိုင်နက်တည်း ဖန်တီးနိုင်သည်။"
+        },
+        cmd: "touch log_{1..5}.txt && ls log_*.txt"
+      },
+      {
+        title: { en: "Reuse the last argument with !$", mm: "ရှေ့ Command ၏ နောက်ဆုံးစကားလုံးကို !$ ဖြင့် ပြန်ယူသုံးခြင်း" },
+        desc: {
+          en: "After running 'mkdir -p project/v1', type 'cd !$' to automatically jump into 'project/v1' without typing the path twice.",
+          mm: "'mkdir -p project/v1' ဟု ဖန်တီးပြီးနောက် လမ်းကြောင်းကို နှစ်ခါပြန်မရိုက်ဘဲ 'cd !$' ဟု ရိုက်လိုက်ရုံဖြင့် ထို Directory ထဲသို့ ဝင်ရောက်နိုင်သည်။"
+        },
+        cmd: "mkdir -p project/v1 && cd !$"
+      },
+      {
+        title: { en: "Reverse Search Command History (Ctrl + R)", mm: "ရိုက်ခဲ့ဖူးသော Command များကို ပြန်ရှာခြင်း (Ctrl + R)" },
+        desc: {
+          en: "In any real Linux terminal, press Ctrl+R and start typing part of an old command to interactively search your Bash history.",
+          mm: "တကယ့် Linux Terminal တွင် Ctrl+R ကိုနှိပ်ပြီး ယခင်ရိုက်ခဲ့ဖူးသော Command စာလုံးအချို့ကို ရိုက်ထည့်ကာ အလွယ်တကူ ပြန်ရှာနိုင်သည်။"
+        },
+        cmd: "history"
+      },
+      {
+        title: { en: "Create nested folder trees in one step (mkdir -p)", mm: "အထပ်ဆင့် Folder များကို တစ်ချက်တည်းဖြင့် ဖန်တီးခြင်း (mkdir -p)" },
+        desc: {
+          en: "Instead of running mkdir three times, 'mkdir -p app/src/utils' builds every missing parent directory cleanly.",
+          mm: "mkdir ကို သုံးကြိမ်ခွဲရိုက်မည့်အစား '-p' ထည့်ပြီး 'mkdir -p app/src/utils' ဟု ရိုက်ပါက အထပ်ဆင့် Folder အားလုံးကို တစ်ခါတည်း တည်ဆောက်ပေးသည်။"
+        },
+        cmd: "mkdir -p app/src/utils && find app"
+      },
+      {
+        title: { en: "Follow live growing log files (tail -f / less +F)", mm: "တိုးပွားနေသော Log ဖိုင်များကို တိုက်ရိုက်စောင့်ကြည့်ခြင်း" },
+        desc: {
+          en: "System administrators monitor live server traffic or errors using 'tail -f /var/log/syslog' or pressing Shift+F inside 'less'.",
+          mm: "Server တွင် ဖြစ်ပေါ်နေသော Log များကို အချိန်နှင့်တစ်ပြေးညီ စောင့်ကြည့်ရန် 'tail -f /var/log/syslog' သို့မဟုတ် 'less +F' ကို အသုံးပြုကြသည်။"
+        },
+        cmd: "tail -n 5 /var/log/syslog"
+      },
+      {
+        title: { en: "Directory Stack Navigation (pushd & popd)", mm: "Directory များကို Stack စနစ်ဖြင့် မှတ်သားသွားလာခြင်း (pushd / popd)" },
+        desc: {
+          en: "Use 'pushd /etc' to save your current folder onto a stack and jump to /etc, then type 'popd' when you want to pop right back.",
+          mm: "'pushd /etc' ဖြင့် လက်ရှိနေရာကို မှတ်သားပြီး /etc သို့သွားနိုင်ကာ အလုပ်ပြီးပါက 'popd' ရိုက်၍ မူလနေရာသို့ ပြန်ခုန်နိုင်သည်။"
+        },
+        cmd: "pwd && cd /etc && pwd && cd ~"
+      },
+      {
+        title: { en: "Repeat a command periodically (watch)", mm: "Command တစ်ခုကို စက္ကန့်ပိုင်းခြားပြီး အလိုအလျောက် ပြန်စစ်ခြင်း (watch)" },
+        desc: {
+          en: "On Linux systems, 'watch -n 2 df -h' refreshes disk usage output every 2 seconds so you can watch changes live.",
+          mm: "Linux စနစ်တွင် 'watch -n 2 df -h' ဟု သုံးပါက ၂ စက္ကန့်တစ်ကြိမ် Disk အခြေအနေကို အလိုအလျောက် အသစ်ပြန်လည်ပြသပေးသည်။"
+        },
+        cmd: "df -h"
+      },
+      {
+        title: { en: "Why 'rm -rf /' is Famous & Protected", mm: "'rm -rf /' သည် အဘယ်ကြောင့် အန္တရာယ်ကြီးပြီး ကာကွယ်ထားသနည်း" },
+        desc: {
+          en: "Running 'rm -rf /' as root recursively force-deletes every file on the entire system! Modern GNU rm requires '--no-preserve-root' to prevent accidental disasters.",
+          mm: "root အဖြစ် 'rm -rf /' ကို Run မိပါက စနစ်တစ်ခုလုံးရှိ ဖိုင်အားလုံးကို အပြီးတိုင် ဖျက်ဆီးပစ်မည်ဖြစ်သည်။ ထို့ကြောင့် ခေတ်သစ် Linux များတွင် မတော်တဆ မဖျက်မိစေရန် ကာကွယ်ထားသည်။"
+        },
+        cmd: "rm -rf /"
+      }
+    ];
+
+    /*************************************************************************
+     * 1C. EASTER EGGS CATALOG (10 CLASSIC LINUX EASTER EGGS)
+     *************************************************************************/
+    const EASTER_EGGS = [
+      {
+        id: "sl",
+        cmd: "sl",
+        name: { en: "Steam Locomotive (sl)", mm: "မီးရထားစက်ခေါင်း (sl)" },
+        hint: { en: "What happens when you accidentally type 'sl' instead of 'ls'?", mm: "'ls' အစား 'sl' ဟု မှားရိုက်မိသောအခါ ဘာဖြစ်သွားမလဲ စမ်းကြည့်ပါ။" }
+      },
+      {
+        id: "cowsay",
+        cmd: "cowsay -f tux Moo! Linux 010-200 Rocks!",
+        name: { en: "Talking Cow & Tux (cowsay)", mm: "စကားပြောသော နွားနှင့် Tux ပင်ဂွင်း (cowsay)" },
+        hint: { en: "Try 'cowsay Hello' or 'cowsay -f tux Hello' or 'cowsay -f dragon Roar!'", mm: "'cowsay Hello' သို့မဟုတ် 'cowsay -f tux Hello' ဟု ရိုက်ကြည့်ပါ။" }
+      },
+      {
+        id: "fortune",
+        cmd: "fortune | cowsay",
+        name: { en: "Unix Fortune Cookie (fortune)", mm: "Unix ဗေဒင်နှင့် ဒဿနစကားစု (fortune)" },
+        hint: { en: "Run 'fortune' or pipe it into cowsay: 'fortune | cowsay'", mm: "'fortune' သို့မဟုတ် 'fortune | cowsay' ဟု Pipe တွဲပြီး ရိုက်ကြည့်ပါ။" }
+      },
+      {
+        id: "cmatrix",
+        cmd: "cmatrix",
+        name: { en: "Digital Rain (cmatrix)", mm: "Matrix အစိမ်းရောင် မိုးစက်များ (cmatrix)" },
+        hint: { en: "Enter the Matrix right inside your Bash terminal with 'cmatrix'!", mm: "Terminal ထဲတွင် Matrix ရုပ်ရှင်ထဲကလို အစိမ်းရောင်စာလုံးများ ကျလာစေရန် 'cmatrix' ဟု ရိုက်ပါ။" }
+      },
+      {
+        id: "apt-moo",
+        cmd: "apt moo",
+        name: { en: "Debian/Ubuntu Super Cow Powers (apt moo)", mm: "Debian/Ubuntu နွားအစွမ်း (apt moo)" },
+        hint: { en: "Ask Debian's package manager if it has Super Cow Powers: 'apt moo'", mm: "Debian/Ubuntu ၏ package manager ကို 'apt moo' ဟု မေးကြည့်ပါ။" }
+      },
+      {
+        id: "tux",
+        cmd: "tux",
+        name: { en: "Meet Tux the Linux Mascot (tux)", mm: "Linux အမှတ်တံဆိပ် Tux ပင်ဂွင်း (tux)" },
+        hint: { en: "Summon Tux the Penguin and learn a 1991 Linux origin secret!", mm: "Linux ၏ တရားဝင် Mascot ဖြစ်သော Tux ပင်ဂွင်းကို ခေါ်ကြည့်ပါ ('tux')။" }
+      },
+      {
+        id: "starwars",
+        cmd: "starwars",
+        name: { en: "ASCII Star Wars Tribute (starwars)", mm: "ASCII Star Wars ဇာတ်ဝင်ခန်း (starwars)" },
+        hint: { en: "Run 'starwars' or 'telnet towel.blinkenlights.nl' for a classic terminal tribute.", mm: "'starwars' သို့မဟုတ် 'telnet towel.blinkenlights.nl' ဟု ရိုက်ကြည့်ပါ။" }
+      },
+      {
+        id: "factor",
+        cmd: "factor 2026",
+        name: { en: "Prime Factorization (factor)", mm: "သုဒ္ဓကိန်းခွဲခြင်း (factor)" },
+        hint: { en: "GNU coreutils includes a math utility! Try 'factor 1337' or 'factor 2026'.", mm: "GNU coreutils တွင်ပါဝင်သော 'factor 2026' ကို စမ်းသပ်ကြည့်ပါ။" }
+      },
+      {
+        id: "rev",
+        cmd: "echo \"Linux is Awesome!\" | rev",
+        name: { en: "Mirror Text Reverser (rev)", mm: "စာသားပြောင်းပြန်လှန်စက် (rev)" },
+        hint: { en: "Reverse any string or file line-by-line using 'rev'!", mm: "စာသားများကို ပြောင်းပြန်လှန်ရန် 'echo \"Linux\" | rev' ဟု သုံးကြည့်ပါ။" }
+      },
+      {
+        id: "ddate",
+        cmd: "ddate",
+        name: { en: "Discordian Calendar (ddate)", mm: "ဟာသ Discordian ပြက္ခဒိန် (ddate)" },
+        hint: { en: "Run 'ddate' to convert today's date into the classic Discordian calendar!", mm: "ယနေ့ရက်စွဲကို ထူးဆန်းသော Discordian ပြက္ခဒိန်ပြောင်းရန် 'ddate' ဟု ရိုက်ပါ။" }
+      }
+    ];
+
+    const FORTUNES_EN = [
+      "\"Talk is cheap. Show me the code.\" — Linus Torvalds",
+      "\"Given enough eyeballs, all bugs are shallow.\" — Linus's Law (Eric S. Raymond)",
+      "\"UNIX is basically a simple operating system, but you have to be a genius to understand the simplicity.\" — Dennis Ritchie",
+      "\"Free software is a matter of liberty, not price. Think of 'free speech,' not 'free beer.'\" — Richard Stallman",
+      "\"When in doubt, use brute force.\" — Ken Thompson",
+      "\"Software is like sex: it's better when it's free.\" — Linus Torvalds",
+      "\"There is no place like 127.0.0.1.\"",
+      "\"To understand recursion, you must first understand recursion.\"",
+      "\"In Linux, everything is a file. If it's not a file, it's a process.\""
+    ];
+
+    const FORTUNES_MM = [
+      "\"စကားပြောနေရုံနဲ့ မပြီးပါဘူး။ ကုဒ် (Code) ကို ပြပါ။\" — Linus Torvalds",
+      "\"ကြည့်ရှုစစ်ဆေးသူ များပြားလာပါက အမှား (Bug) တိုင်းကို အလွယ်တကူ ရှာဖွေပြင်ဆင်နိုင်သည်။\" — Linus's Law",
+      "\"Free Software ဆိုသည်မှာ ဈေးနှုန်းအခမဲ့ကို ဆိုလိုခြင်းမဟုတ်ဘဲ လွတ်လပ်ခွင့် (Liberty) ကို ဆိုလိုခြင်းဖြစ်သည်။\" — Richard Stallman",
+      "\"127.0.0.1 (localhost) လောက် နွေးထွေးလုံခြုံတဲ့ အိမ်ဆိုတာ မရှိပါဘူး။\"",
+      "\"Linux တွင် အရာအားလုံးသည် ဖိုင် (File) ဖြစ်သည်။ ဖိုင်မဟုတ်လျှင် Process ဖြစ်သည်။\""
+    ];
+
+    /*************************************************************************
+     * 1D. ICONIC LINUX & OPEN SOURCE QUOTES (BILINGUAL EN & MM)
+     *************************************************************************/
+    const LINUX_QUOTES = [
+      {
+        author: "Linus Torvalds",
+        role: "Creator of Linux & Git",
+        quote: {
+          en: "Talk is cheap. Show me the code.",
+          mm: "စကားပြောနေရုံနဲ့ မပြီးပါဘူး။ ကုဒ် (Code) ကို လက်တွေ့ပြပါ။"
+        }
+      },
+      {
+        author: "Richard Stallman",
+        role: "Founder of GNU & Free Software Foundation",
+        quote: {
+          en: "Free software is a matter of liberty, not price. To understand the concept, you should think of 'free' as in 'free speech,' not as in 'free beer.'",
+          mm: "Free Software ဆိုသည်မှာ ဈေးနှုန်းအခမဲ့ဖြစ်ခြင်းထက် လွတ်လပ်ခွင့် (Liberty) ကို ဆိုလိုသည်။ 'အခမဲ့ဘီယာ' ထက် 'လွတ်လပ်စွာပြောဆိုခွင့်' ကဲ့သို့ နားလည်ရမည်။"
+        }
+      },
+      {
+        author: "Dennis Ritchie",
+        role: "Co-creator of UNIX & C",
+        quote: {
+          en: "UNIX is basically a simple operating system, but you have to be a genius to understand the simplicity.",
+          mm: "UNIX သည် အခြေခံအားဖြင့် ရိုးရှင်းသော Operating System တစ်ခုဖြစ်သော်လည်း ထိုရိုးရှင်းမှု၏ အနှစ်သာရကို နားလည်ရန် ဉာဏ်ကြီးရှင်ဖြစ်ဖို့ လိုအပ်သည်။"
+        }
+      },
+      {
+        author: "Eric S. Raymond",
+        role: "Author of The Cathedral and the Bazaar",
+        quote: {
+          en: "Given enough eyeballs, all bugs are shallow.",
+          mm: "ကြည့်ရှုစစ်ဆေးမည့် မျက်လုံးအရေအတွက် လုံလောက်စွာရှိပါက မည်သည့်ဆော့ဖ်ဝဲအမှား (Bug) မဆို အလွယ်တကူ ရှာဖွေပြင်ဆင်နိုင်သည်။"
+        }
+      },
+      {
+        author: "Ken Thompson",
+        role: "Co-creator of UNIX & Go",
+        quote: {
+          en: "One of my most productive days was throwing away 1,000 lines of code.",
+          mm: "ကျွန်တော့်ဘဝရဲ့ အအောင်မြင်ဆုံးနေ့ရက်တွေထဲက တစ်ခုကတော့ မလိုအပ်တဲ့ ကုဒ်စာကြောင်းပေါင်း ၁,၀၀၀ ကို ဖျက်ပစ်နိုင်ခဲ့တဲ့နေ့ပါပဲ။"
+        }
+      },
+      {
+        author: "Doug McIlroy",
+        role: "Inventor of Unix Pipes",
+        quote: {
+          en: "Write programs that do one thing and do it well. Write programs to work together.",
+          mm: "အလုပ်တစ်ခုတည်းကို အကောင်းဆုံးလုပ်ဆောင်နိုင်သော ပရိုဂရမ်များကို ရေးသားပါ။ ထို့နောက် အချင်းချင်း ချိတ်ဆက်အလုပ်လုပ်နိုင်အောင် တည်ဆောက်ပါ။"
+        }
+      },
+      {
+        author: "Linus Torvalds",
+        role: "Creator of Linux & Git",
+        quote: {
+          en: "Most good programmers do programming not because they expect to get paid or get adulation by the public, but because it is fun to program.",
+          mm: "တော်သော ပရိုဂရမ်မာအများစုသည် ငွေကြေး သို့မဟုတ် ချီးကျူးဂုဏ်ပြုမှုကို မျှော်လင့်၍ ကုဒ်ရေးကြခြင်းမဟုတ်ဘဲ ကုဒ်ရေးရသည်ကို ပျော်မွေ့သောကြောင့်သာ ဖြစ်သည်။"
+        }
+      },
+      {
+        author: "Linux Community Maxim",
+        role: "System Administration Wisdom",
+        quote: {
+          en: "Linux is user-friendly — it's just very selective about who its friends are!",
+          mm: "Linux သည် အသုံးပြုသူများနှင့် ရင်းနှီးလွယ်ပါသည် — သို့သော် မည်သူ့ကို မိတ်ဆွေဖွဲ့ရမလဲ ဆိုသည်ကိုတော့ သေချာရွေးချယ်တတ်ပါသည်။"
+        }
+      }
+    ];
+
+    /*************************************************************************
+     * 2. LPI LINUX ESSENTIALS (010-200) BILINGUAL CURRICULUM DATA
+     *************************************************************************/
+    const CURRICULUM = [
+      {
+        id: "topic-1",
+        number: "1",
+        weight: "7 / 40",
+        title: {
+          en: "The Linux Community and a Career in Open Source",
+          mm: "Linux အသိုက်အဝန်းနှင့် Open Source အသက်မွေးဝမ်းကျောင်း"
+        },
+        lessons: [
+          {
+            title: {
+              en: "1.1 Linux Evolution, Distributions & Open Source Licensing",
+              mm: "၁.၁ Linux ဆင့်ကဲဖြစ်စဉ်၊ Distribution များနှင့် Open Source လိုင်စင်များ"
+            },
+            summary: {
+              en: "Understand how Linus Torvalds created the Linux kernel in 1991, how GNU tools combine with the kernel to form major distributions (Debian, Ubuntu, Red Hat, SUSE), and how FOSS licenses (GPL, MIT, Apache, BSD) govern software freedom.",
+              mm: "၁၉၉၁ ခုနှစ်တွင် Linus Torvalds မှ Linux Kernel ကို စတင်ဖန်တီးခဲ့ပုံ၊ GNU ဆော့ဖ်ဝဲများနှင့်ပေါင်းစပ်၍ Debian, Ubuntu, Red Hat, SUSE စသည့် Linux Distribution များ ဖြစ်ပေါ်လာပုံနှင့် Open Source လိုင်စင်များ (GPL, MIT, Apache) အကြောင်း လေ့လာပါ။"
+            },
+            sections: [
+              {
+                heading: {
+                  en: "Linux Kernel & Major Distribution Families",
+                  mm: "Linux Kernel နှင့် အဓိက Distribution အုပ်စုများ"
+                },
+                body: {
+                  en: "• Debian Family (.deb / apt): Debian, Ubuntu, Linux Mint — renowned for stability and vast software repositories.\n• Red Hat Family (.rpm / dnf): RHEL, Fedora, Rocky Linux, AlmaLinux — widely deployed in enterprise data centers.\n• SUSE Family (.rpm / zypper): openSUSE, SUSE Linux Enterprise Server (SLES).\n• Embedded & Mobile: Android runs on a modified Linux kernel; Raspberry Pi OS powers IoT devices.",
+                  mm: "• Debian အုပ်စု (.deb / apt): Debian, Ubuntu, Linux Mint တို့ပါဝင်ပြီး တည်ငြိမ်မှုနှင့် အသုံးပြုရလွယ်ကူမှုကြောင့် လူသုံးများသည်။\n• Red Hat အုပ်စု (.rpm / dnf): RHEL, Fedora, Rocky Linux တို့ပါဝင်ပြီး စီးပွားရေးလုပ်ငန်းကြီးများ (Enterprise) တွင် အဓိကသုံးသည်။\n• SUSE အုပ်စု (.rpm / zypper): openSUSE နှင့် SLES တို့ပါဝင်သည်။\n• Embedded & Mobile: Android ဖုန်းများနှင့် Raspberry Pi စက်ငယ်များတွင်လည်း Linux Kernel ကို အသုံးပြုထားသည်။"
+                }
+              },
+              {
+                heading: {
+                  en: "Open Source Software Licensing (Copyleft vs Permissive)",
+                  mm: "Open Source လိုင်စင်အမျိုးအစားများ (Copyleft နှင့် Permissive)"
+                },
+                body: {
+                  en: "• GNU GPL (General Public License): Strong copyleft — any distributed derivative work must also share its source code under GPL.\n• MIT / BSD / Apache 2.0: Permissive licenses — allow reuse in both open-source and proprietary commercial products with attribution.\n• Creative Commons (CC): Used for documentation, art, and educational materials rather than software code.",
+                  mm: "• GNU GPL: Copyleft လိုင်စင်ဖြစ်ပြီး ကုဒ်ကို ပြင်ဆင်ဖြန့်ဝေပါက ပြင်ဆင်ထားသော Source Code ကိုပါ အများသိအောင် ပြန်လည်မျှဝေပေးရမည်။\n• MIT / BSD / Apache 2.0: Permissive လိုင်စင်များဖြစ်ပြီး စီးပွားဖြစ် Closed-source ဆော့ဖ်ဝဲများတွင်ပါ ထည့်သွင်းအသုံးပြုခွင့်ရှိသည်။\n• Creative Commons (CC): ဆော့ဖ်ဝဲကုဒ်များအတွက် မဟုတ်ဘဲ စာအုပ်စာတမ်း၊ ပုံရိပ်နှင့် သင်ခန်းစာများအတွက် အသုံးပြုသည်။"
+                }
+              }
+            ],
+            commands: [
+              {
+                cmd: "cat /etc/os-release",
+                desc: {
+                  en: "Inspect the installed Linux distribution name, version, and ID.",
+                  mm: "လက်ရှိအသုံးပြုနေသော Linux Distribution အမည်နှင့် ဗားရှင်းအချက်အလက်ကို ကြည့်ရှုရန်။"
+                }
+              },
+              {
+                cmd: "uname -a",
+                desc: {
+                  en: "Display complete kernel name, hostname, kernel release, and CPU architecture.",
+                  mm: "Linux Kernel ဗားရှင်း၊ စက်အမည်နှင့် Architecture အပြည့်အစုံကို စစ်ဆေးရန်။"
+                }
+              },
+              {
+                cmd: "env",
+                desc: {
+                  en: "Print active shell environment variables (PATH, HOME, USER, SHELL).",
+                  mm: "လက်ရှိ Shell ၏ Environment Variable များကို ကြည့်ရှုရန်။"
+                }
+              }
+            ]
+          }
+        ],
+        lab: {
+          title: {
+            en: "Lab 1: Inspect System Identity & Save Report",
+            mm: "လက်တွေ့ခန်း (၁) - စနစ်အချက်အလက် စစ်ဆေးပြီး ဖိုင်သိမ်းဆည်းခြင်း"
+          },
+          instructions: {
+            en: "Run 'uname -a > ~/system_info.txt' in the terminal to capture your kernel details into a file named 'system_info.txt' inside your home directory (~).",
+            mm: "Terminal ထဲတွင် 'uname -a > ~/system_info.txt' ဟု ရိုက်ထည့်ပြီး သင်၏ Home directory (~) အောက်တွင် 'system_info.txt' ဖိုင်ကို ဖန်တီးပါ။"
+          },
+          hint: "uname -a > ~/system_info.txt",
+          check: (fs) => {
+            const node = getNodeByPath(fs, "/home/student/system_info.txt");
+            return !!(node && node.type === "file" && node.content.includes("Linux"));
+          }
+        }
+      },
+      {
+        id: "topic-2",
+        number: "2",
+        weight: "8 / 40",
+        title: {
+          en: "Finding Your Way on a Linux System",
+          mm: "Linux စနစ်အတွင်း လမ်းကြောင်းရှာဖွေခြင်းနှင့် ဖိုင်စီမံခန့်ခွဲခြင်း"
+        },
+        lessons: [
+          {
+            title: {
+              en: "2.1 Command Line Basics, FHS & File Manipulation",
+              mm: "၂.၁ Command Line အခြေခံ၊ ဖိုင်ဖွဲ့စည်းပုံ (FHS) နှင့် ဖိုင်များကိုင်တွယ်ခြင်း"
+            },
+            summary: {
+              en: "Navigate the Linux Filesystem Hierarchy Standard (FHS) using absolute and relative paths, inspect hidden dotfiles, and create, copy, move, or delete files and directories safely.",
+              mm: "Linux ၏ Filesystem Hierarchy Standard (FHS) လမ်းကြောင်းများကို နားလည်ပြီး ဖိုင်နှင့် Directory များကို ဖန်တီးခြင်း၊ ကူးယူခြင်း၊ ရွှေ့ပြောင်းခြင်းနှင့် ဖျက်ခြင်းတို့ကို လေ့ကျင့်ပါ။"
+            },
+            sections: [
+              {
+                heading: {
+                  en: "Filesystem Hierarchy Standard (FHS) Key Directories",
+                  mm: "အဓိက Directory များ၏ လုပ်ငန်းတာဝန်များ (FHS)"
+                },
+                body: {
+                  en: "• / (Root): The top-level base of the entire directory tree.\n• /bin & /usr/bin: Essential user command binaries (ls, cp, grep, bash).\n• /etc: Host-specific system configuration files (passwd, hosts, os-release).\n• /home: Personal home directories for regular users (e.g., /home/student or ~).\n• /var: Variable data files that change frequently, such as logs (/var/log).\n• /tmp: World-writable temporary storage cleared on reboot.",
+                  mm: "• / (Root): Linux ဖိုင်စနစ်တစ်ခုလုံး၏ အမြင့်ဆုံး ပင်မအစနေရာ ဖြစ်သည်။\n• /bin & /usr/bin: အသုံးပြုသူများ Run နိုင်သော Command ပရိုဂရမ်များ (ls, cp, grep) ရှိသည်။\n• /etc: စနစ်တစ်ခုလုံးဆိုင်ရာ Configuration ဖိုင်များကို သိမ်းဆည်းသည်။\n• /home: ပုံမှန်အသုံးပြုသူတစ်ဦးချင်းစီ၏ ကိုယ်ပိုင်ဖိုင်များ သိမ်းရာနေရာ (/home/student သို့မဟုတ် ~) ဖြစ်သည်။\n• /var: အမြဲပြောင်းလဲနေသော Log ဖိုင်များ (/var/log) သိမ်းဆည်းရာနေရာ ဖြစ်သည်။\n• /tmp: ယာယီဖိုင်များ သိမ်းဆည်းရာနေရာ ဖြစ်သည်။"
+                }
+              },
+              {
+                heading: {
+                  en: "Hidden Files, Wildcards & Quoting",
+                  mm: "ဝှက်ထားသောဖိုင်များ (Hidden Files) နှင့် Wildcard များ"
+                },
+                body: {
+                  en: "• Dotfiles: Any filename starting with a dot (e.g., .bashrc) is hidden by default. View them with 'ls -a'.\n• Globbing Wildcards: '*' matches zero or more characters; '?' matches any single character; '[a-c]' matches a character range.\n• Quoting: Single quotes ('...') preserve literal text; double quotes (\"...\") allow $VARIABLE expansion.",
+                  mm: "• Dotfiles: အစက် (.) ဖြင့်စသော ဖိုင်များ (ဥပမာ .bashrc) သည် ပုံမှန်အားဖြင့် ဖျောက်ထားသောဖိုင်များဖြစ်ပြီး 'ls -a' ဖြင့် ကြည့်နိုင်သည်။\n• Wildcards: '*' သည် စာလုံးအရေအတွက် မရွေးကိုယ်စားပြုပြီး '?' သည် စာလုံးတစ်လုံးတည်းကိုသာ ကိုယ်စားပြုသည်။\n• Quoting: Single quote ('...') သည် စာသားအတိုင်းယူပြီး Double quote (\"...\") သည် $VARIABLE တန်ဖိုးကို ဖော်ပြပေးသည်။"
+                }
+              }
+            ],
+            commands: [
+              {
+                cmd: "pwd && ls -la",
+                desc: {
+                  en: "Print current working directory and list all files including hidden dotfiles.",
+                  mm: "လက်ရှိရောက်နေသော လမ်းကြောင်းကိုပြပြီး Hidden ဖိုင်များအပါအဝင် အားလုံးကို စာရင်းပြရန်။"
+                }
+              },
+              {
+                cmd: "mkdir -p ~/projects/linux && touch ~/projects/linux/app.conf",
+                desc: {
+                  en: "Create nested directories (-p) and an empty configuration file.",
+                  mm: "အထပ်ဆင့် Directory များနှင့် ဖိုင်အလွတ်တစ်ခုကို ဖန်တီးရန်။"
+                }
+              },
+              {
+                cmd: "find /etc -name \"*.conf\"",
+                desc: {
+                  en: "Search recursively inside /etc for files ending in .conf.",
+                  mm: "/etc အောက်တွင် .conf ဖြင့်ဆုံးသော ဖိုင်များကို ရှာဖွေရန်။"
+                }
+              }
+            ]
+          }
+        ],
+        lab: {
+          title: {
+            en: "Lab 2: Build Project Directory Structure",
+            mm: "လက်တွေ့ခန်း (၂) - Project Directory တည်ဆောက်ခြင်း"
+          },
+          instructions: {
+            en: "Create a directory named '~/workspace' and copy '~/notes.txt' into '~/workspace/notes_backup.txt'.",
+            mm: "'~/workspace' အမည်ရှိ Directory တစ်ခုဖန်တီးပြီး '~/notes.txt' ကို '~/workspace/notes_backup.txt' အဖြစ် ကူးယူပါ။"
+          },
+          hint: "mkdir -p ~/workspace && cp ~/notes.txt ~/workspace/notes_backup.txt",
+          check: (fs) => {
+            const dir = getNodeByPath(fs, "/home/student/workspace");
+            const file = getNodeByPath(fs, "/home/student/workspace/notes_backup.txt");
+            return !!(dir && dir.type === "dir" && file && file.type === "file");
+          }
+        }
+      },
+      {
+        id: "topic-3",
+        number: "3",
+        weight: "9 / 40",
+        title: {
+          en: "The Power of the Command Line",
+          mm: "Command Line ၏ စွမ်းဆောင်ရည်နှင့် Shell Scripting"
+        },
+        lessons: [
+          {
+            title: {
+              en: "3.1 Archiving, Pipes, Text Processing & Bash Scripts",
+              mm: "၃.၁ ဖိုင်ချုံ့ခြင်း၊ Pipe များ၊ စာသားစစ်ထုတ်ခြင်းနှင့် Bash Script ရေးသားခြင်း"
+            },
+            summary: {
+              en: "Chain commands together with pipes (|), redirect standard output (> and >>), filter logs using grep, cut, sort, and wc, package folders with tar/gzip, and run executable Bash scripts.",
+              mm: "Command များကို Pipe (|) ဖြင့် ချိတ်ဆက်ခြင်း၊ grep, cut, sort တို့ဖြင့် အချက်အလက်ရှာဖွေစစ်ထုတ်ခြင်း၊ tar ဖြင့် Backup ယူခြင်းနှင့် Bash Script များ မောင်းနှင်ခြင်းတို့ကို လေ့လာပါ။"
+            },
+            sections: [
+              {
+                heading: {
+                  en: "Standard Streams, Pipes & Redirection",
+                  mm: "Standard Streams၊ Pipe (|) နှင့် Redirection (>, >>)"
+                },
+                body: {
+                  en: "• stdin (0), stdout (1), stderr (2): Every Linux process uses three standard I/O channels.\n• Pipe (cmd1 | cmd2): Sends the stdout of cmd1 directly into the stdin of cmd2.\n• Redirect (> vs >>): '>' overwrites the target file; '>>' appends new lines to the bottom of the file.",
+                  mm: "• stdin (0), stdout (1), stderr (2): Linux ပရိုဂရမ်တိုင်းတွင် Input/Output လမ်းကြောင်း (၃) ခုရှိသည်။\n• Pipe (cmd1 | cmd2): ပထမ Command ၏ ရလဒ်ကို ဒုတိယ Command ထံ တိုက်ရိုက်ပေးပို့သည်။\n• Redirect (> vs >>): '>' သည် ဖိုင်ဟောင်းကိုဖျက်ပြီး အသစ်ရေးသွင်းကာ '>>' သည် ဖိုင်အောက်ဆုံးတွင် ထပ်ပေါင်းထည့်သည်။"
+                }
+              },
+              {
+                heading: {
+                  en: "Archiving (tar) & Bash Scripting Basics",
+                  mm: "ဖိုင်သိမ်းဆည်းချုံ့ခြင်း (tar) နှင့် Bash Script အခြေခံ"
+                },
+                body: {
+                  en: "• tar -czvf archive.tar.gz dir/: Creates (-c) a gzip-compressed (-z) verbose (-v) archive file (-f).\n• tar -xzvf archive.tar.gz: Extracts (-x) a compressed tar archive.\n• Shebang (#!/bin/bash): Placed on line 1 of a script so the kernel knows which interpreter executes it.",
+                  mm: "• tar -czvf archive.tar.gz dir/: ဖိုင်များကို စုစည်းပြီး gzip ဖြင့် ချုံ့သိမ်းပေးသည်။\n• tar -xzvf archive.tar.gz: ချုံ့ထားသော ဖိုင်ကို ပြန်ဖြည်ပေးသည်။\n• Shebang (#!/bin/bash): Script ဖိုင်၏ ပထမဆုံးစာကြောင်းတွင် ထည့်ရေးရပြီး Bash ဖြင့် Run ရန် ညွှန်ကြားသည်။"
+                }
+              }
+            ],
+            commands: [
+              {
+                cmd: "grep -i \"failed\" /var/log/syslog",
+                desc: {
+                  en: "Search case-insensitively (-i) for 'failed' login attempts inside syslog.",
+                  mm: "syslog ဖိုင်ထဲတွင် 'failed' ပါဝင်သော စာကြောင်းများကို စာလုံးအကြီးအသေးမရွေး ရှာဖွေရန်။"
+                }
+              },
+              {
+                cmd: "cut -d',' -f1 ~/users.csv | sort",
+                desc: {
+                  en: "Extract the first comma-separated column from users.csv and sort alphabetically.",
+                  mm: "users.csv ဖိုင်မှ ပထမကော်လံကို ဖြတ်ထုတ်ပြီး အက္ခရာစဉ်အတိုင်း စီရန်။"
+                }
+              },
+              {
+                cmd: "tar -czvf ~/docs_backup.tar.gz ~/docs",
+                desc: {
+                  en: "Create a compressed tarball backup of the ~/docs directory.",
+                  mm: "~/docs directory ကို docs_backup.tar.gz အဖြစ် ချုံ့သိမ်းရန်။"
+                }
+              }
+            ]
+          }
+        ],
+        lab: {
+          title: {
+            en: "Lab 3: Filter Failed Security Events with grep",
+            mm: "လက်တွေ့ခန်း (၃) - grep သုံး၍ Security Log များ စစ်ထုတ်ခြင်း"
+          },
+          instructions: {
+            en: "Extract all lines containing 'FAILED' from '/var/log/syslog' and save them into '~/failed_logins.txt'.",
+            mm: "'/var/log/syslog' ထဲမှ 'FAILED' ပါဝင်သော စာကြောင်းအားလုံးကို စစ်ထုတ်ပြီး '~/failed_logins.txt' ထဲသို့ သိမ်းဆည်းပါ။"
+          },
+          hint: "grep \"FAILED\" /var/log/syslog > ~/failed_logins.txt",
+          check: (fs) => {
+            const node = getNodeByPath(fs, "/home/student/failed_logins.txt");
+            return !!(node && node.type === "file" && node.content.includes("FAILED") && node.content.split("\n").length >= 3);
+          }
+        }
+      },
+      {
+        id: "topic-4",
+        number: "4",
+        weight: "8 / 40",
+        title: {
+          en: "The Linux Operating System",
+          mm: "Linux Operating System ဗိသုကာနှင့် ဟာ့ဒ်ဝဲ စီမံခန့်ခွဲမှု"
+        },
+        lessons: [
+          {
+            title: {
+              en: "4.1 Hardware Inspection, Processes, Storage & Networking",
+              mm: "၄.၁ CPU/Memory စစ်ဆေးခြင်း၊ Process များနှင့် ကွန်ရက်ချိတ်ဆက်မှု"
+            },
+            summary: {
+              en: "Monitor CPU architecture, RAM usage, block devices, running processes, and TCP/IP network configuration using essential Linux administrative utilities.",
+              mm: "CPU၊ RAM၊ Hard Disk ပမာဏ၊ လက်ရှိ Run နေသော Process များနှင့် Network IP လိပ်စာများကို စစ်ဆေးကြည့်ရှုနည်းများကို လေ့လာပါ။"
+            },
+            sections: [
+              {
+                heading: {
+                  en: "Hardware & Storage Diagnostics",
+                  mm: "Hardware နှင့် Storage အခြေအနေ စစ်ဆေးခြင်း"
+                },
+                body: {
+                  en: "• lscpu: Displays CPU cores, model name, and 64-bit architecture details.\n• free -h: Shows total, used, and available RAM and Swap memory in human-readable units.\n• df -h & lsblk: Reports mounted filesystem disk usage and block storage partitions (/dev/sda1).\n• /proc & /sys: Virtual pseudo-filesystems exposing live kernel and hardware state.",
+                  mm: "• lscpu: CPU Core အရေအတွက်နှင့် အမျိုးအစားကို ပြသသည်။\n• free -h: RAM နှင့် Swap Memory အသုံးပြုမှုကို ဖတ်ရလွယ်ကူသော ယူနစ်ဖြင့် ပြသသည်။\n• df -h & lsblk: Hard Disk နေရာလွတ်များနှင့် Partition များကို စစ်ဆေးသည်။\n• /proc & /sys: Kernel နှင့် Hardware အခြေအနေများကို ဖိုင်ပုံစံဖြင့် ပြသပေးသော Virtual Directory များ ဖြစ်သည်။"
+                }
+              },
+              {
+                heading: {
+                  en: "Processes & Network Configuration",
+                  mm: "Process များနှင့် Network ချိတ်ဆက်မှု"
+                },
+                body: {
+                  en: "• ps: Lists running processes along with their Process ID (PID) and controlling terminal.\n• ip addr (ip a): Displays network interfaces (lo, eth0) and assigned IPv4/IPv6 addresses.\n• /etc/hosts & /etc/resolv.conf: Local hostname mappings and DNS resolver servers.\n• ss / ping: Tests network reachability and inspects listening TCP/UDP ports.",
+                  mm: "• ps: လက်ရှိအလုပ်လုပ်နေသော ပရိုဂရမ်များနှင့် PID နံပါတ်များကို ပြသသည်။\n• ip addr: Network ကတ်များ (lo, eth0) နှင့် IP လိပ်စာများကို ပြသသည်။\n• /etc/hosts & /etc/resolv.conf: Hostname နှင့် DNS Server လိပ်စာများကို သတ်မှတ်ထားသည်။\n• ss / ping: ကွန်ရက်ချိတ်ဆက်မှု ကောင်းမကောင်းနှင့် ပွင့်နေသော Port များကို စစ်ဆေးသည်။"
+                }
+              }
+            ],
+            commands: [
+              {
+                cmd: "lscpu && free -h",
+                desc: {
+                  en: "Inspect CPU hardware specifications and system memory availability.",
+                  mm: "CPU အချက်အလက်နှင့် RAM လက်ကျန်ပမာဏကို စစ်ဆေးရန်။"
+                }
+              },
+              {
+                cmd: "df -h && lsblk",
+                desc: {
+                  en: "Check mounted filesystem disk space and block storage layout.",
+                  mm: "Disk သိုလှောင်မှုပမာဏနှင့် Partition များကို ကြည့်ရှုရန်။"
+                }
+              },
+              {
+                cmd: "ip addr && cat /etc/resolv.conf",
+                desc: {
+                  en: "View IP address assignments and configured DNS nameservers.",
+                  mm: "IP လိပ်စာနှင့် DNS Server များကို စစ်ဆေးရန်။"
+                }
+              }
+            ]
+          }
+        ],
+        lab: {
+          title: {
+            en: "Lab 4: Document Disk Usage Report",
+            mm: "လက်တွေ့ခန်း (၄) - Disk အသုံးပြုမှု အစီရင်ခံစာ သိမ်းဆည်းခြင်း"
+          },
+          instructions: {
+            en: "Save the output of 'df -h' into a file named '~/disk_report.txt' so administrators can audit available storage.",
+            mm: "'df -h' ၏ ရလဒ်ကို '~/disk_report.txt' ဖိုင်ထဲသို့ ထည့်သွင်းသိမ်းဆည်းပါ။"
+          },
+          hint: "df -h > ~/disk_report.txt",
+          check: (fs) => {
+            const node = getNodeByPath(fs, "/home/student/disk_report.txt");
+            return !!(node && node.type === "file" && node.content.includes("/dev/sda1"));
+          }
+        }
+      },
+      {
+        id: "topic-5",
+        number: "5",
+        weight: "8 / 40",
+        title: {
+          en: "Security and File Permissions",
+          mm: "လုံခြုံရေး၊ အသုံးပြုသူအကောင့်များနှင့် ဖိုင်ခွင့်ပြုချက်များ"
+        },
+        lessons: [
+          {
+            title: {
+              en: "5.1 Users, Groups, Ownership & chmod Permissions",
+              mm: "၅.၁ အသုံးပြုသူများ၊ အုပ်စုများနှင့် chmod ဖိုင်ခွင့်ပြုချက် သတ်မှတ်ခြင်း"
+            },
+            summary: {
+              en: "Understand root vs standard user privileges, inspect /etc/passwd and /etc/group, and master symbolic and octal file permissions (r=4, w=2, x=1) plus special bits.",
+              mm: "root နှင့် သာမန် User များ၏ လုပ်ပိုင်ခွင့်ကွာခြားချက်၊ /etc/passwd ဖိုင်ဖွဲ့စည်းပုံနှင့် chmod ဂဏန်းစနစ် (r=4, w=2, x=1) တို့ကို ကျွမ်းကျင်စွာ အသုံးပြုနိုင်ရန် လေ့လာပါ။"
+            },
+            sections: [
+              {
+                heading: {
+                  en: "User Accounts & Privilege Elevation (sudo)",
+                  mm: "အသုံးပြုသူအကောင့်များနှင့် sudo အသုံးပြုခြင်း"
+                },
+                body: {
+                  en: "• root (UID 0): The unrestricted superuser account capable of modifying any system file.\n• /etc/passwd & /etc/shadow: /etc/passwd stores user account metadata; /etc/shadow stores hashed passwords readable only by root.\n• id & whoami: Display your current username, UID, GID, and supplementary groups.",
+                  mm: "• root (UID 0): စနစ်တစ်ခုလုံးကို အပြည့်အဝ ထိန်းချုပ်နိုင်သော အမြင့်ဆုံး Superuser အကောင့် ဖြစ်သည်။\n• /etc/passwd & /etc/shadow: /etc/passwd တွင် User အချက်အလက်များရှိပြီး /etc/shadow တွင် စကားဝှက် (Password Hash) များကို လုံခြုံစွာ သိမ်းဆည်းထားသည်။\n• id & whoami: လက်ရှိအသုံးပြုသူအမည်၊ UID နှင့် ပါဝင်သော Group များကို ပြသသည်။"
+                }
+              },
+              {
+                heading: {
+                  en: "File Permissions (rwx & Octal Math)",
+                  mm: "ဖိုင်ခွင့်ပြုချက်များ (rwx နှင့် ဂဏန်းတွက်ချက်ပုံ)"
+                },
+                body: {
+                  en: "• Three Permission Scopes: User/Owner (u), Group (g), Others (o).\n• Octal Values: Read (r) = 4, Write (w) = 2, Execute (x) = 1.\n• Common Modes: 644 (rw-r--r--) for regular files; 755 (rwxr-xr-x) for directories and executable scripts; 700 (rwx------) for private folders.\n• Sticky Bit (+t / 1777): Protects shared directories like /tmp so users can only delete their own files.",
+                  mm: "• အဆင့် (၃) ဆင့်: ပိုင်ရှင် User (u)၊ အုပ်စု Group (g) နှင့် အခြားသူများ Others (o) ဟူ၍ ခွဲခြားထားသည်။\n• ဂဏန်းတန်ဖိုးများ: ဖတ်ခွင့် Read (r) = 4၊ ရေးခွင့် Write (w) = 2၊ မောင်းနှင်ခွင့် Execute (x) = 1 ဖြစ်သည်။\n• အသုံးများသော ခွင့်ပြုချက်များ: ပုံမှန်ဖိုင်အတွက် 644 (rw-r--r--) နှင့် Script/Directory များအတွက် 755 (rwxr-xr-x) ကို အသုံးများသည်။\n• Sticky Bit (+t): /tmp ကဲ့သို့ အများသုံးနေရာတွင် မိမိပိုင်ဖိုင်ကိုသာ ဖျက်ခွင့်ရှိစေရန် ကာကွယ်ပေးသည်။"
+                }
+              }
+            ],
+            commands: [
+              {
+                cmd: "id && cat /etc/passwd",
+                desc: {
+                  en: "Check current user UID/GID groups and inspect system user accounts.",
+                  mm: "လက်ရှိ User ၏ UID/GID နှင့် စနစ်အတွင်းရှိ အကောင့်စာရင်းကို ကြည့်ရှုရန်။"
+                }
+              },
+              {
+                cmd: "ls -ld /tmp",
+                desc: {
+                  en: "Verify the sticky bit (drwxrwxrwt) on the shared /tmp directory.",
+                  mm: "/tmp directory တွင် Sticky bit (t) ပါဝင်မှုကို စစ်ဆေးရန်။"
+                }
+              },
+              {
+                cmd: "chmod 755 ~/deploy.sh && ./deploy.sh",
+                desc: {
+                  en: "Grant execute permissions (rwxr-xr-x) to deploy.sh and run it directly.",
+                  mm: "deploy.sh ဖိုင်ကို Run ခွင့် (755) ပေးပြီး တိုက်ရိုက်မောင်းနှင်ရန်။"
+                }
+              }
+            ]
+          }
+        ],
+        lab: {
+          title: {
+            en: "Lab 5: Make deploy.sh Executable (755)",
+            mm: "လက်တွေ့ခန်း (၅) - deploy.sh ကို Run ခွင့်ပေးခြင်း (755)"
+          },
+          instructions: {
+            en: "Change the permissions on '~/deploy.sh' to 'rwxr-xr-x' (755) using chmod so it can be executed directly.",
+            mm: "'~/deploy.sh' ဖိုင်ကို တိုက်ရိုက် Run နိုင်ရန် chmod သုံးပြီး 'rwxr-xr-x' (755) ခွင့်ပြုချက် သတ်မှတ်ပေးပါ။"
+          },
+          hint: "chmod 755 ~/deploy.sh",
+          check: (fs) => {
+            const node = getNodeByPath(fs, "/home/student/deploy.sh");
+            return !!(node && node.type === "file" && node.perms === "rwxr-xr-x");
+          }
+        }
+      }
+    ];
+
+    /*************************************************************************
+     * 3. LPI 010-200 BILINGUAL PRACTICE EXAM QUESTIONS
+     *************************************************************************/
+    const QUIZ_QUESTIONS = [
+      {
+        topic: "Topic 1",
+        q: {
+          en: "Which license requires that any modified versions of the software distributed to others must also include the source code under the same license?",
+          mm: "ပြင်ဆင်ထားသော ဆော့ဖ်ဝဲဗားရှင်းအသစ်များကို အခြားသူများထံ ဖြန့်ဝေရာတွင် မူရင်းလိုင်စင်အတိုင်း Source Code ကိုပါ ထည့်သွင်းပေးရမည်ဟု သတ်မှတ်ထားသော လိုင်စင်မှာ အဘယ်နည်း။"
+        },
+        options: {
+          en: ["MIT License", "GNU General Public License (GPL)", "BSD License", "Apache 2.0 License"],
+          mm: ["MIT License", "GNU General Public License (GPL)", "BSD License", "Apache 2.0 License"]
+        },
+        answer: 1,
+        explanation: {
+          en: "The GNU GPL is a 'copyleft' license that ensures derivative works remain free and open source under the same GPL terms.",
+          mm: "GNU GPL သည် 'Copyleft' လိုင်စင်ဖြစ်ပြီး ဆင့်ပွားဖန်တီးထားသော ဆော့ဖ်ဝဲများကိုလည်း GPL စည်းကမ်းချက်အတိုင်း Open Source အဖြစ် ဆက်လက်ထားရှိစေသည်။"
+        }
+      },
+      {
+        topic: "Topic 2",
+        q: {
+          en: "According to the Filesystem Hierarchy Standard (FHS), which directory contains system-wide configuration files?",
+          mm: "Filesystem Hierarchy Standard (FHS) အရ စနစ်တစ်ခုလုံးဆိုင်ရာ Configuration ဖိုင်များကို မည်သည့် Directory အောက်တွင် သိမ်းဆည်းသနည်း။"
+        },
+        options: {
+          en: ["/var", "/bin", "/etc", "/proc"],
+          mm: ["/var", "/bin", "/etc", "/proc"]
+        },
+        answer: 2,
+        explanation: {
+          en: "/etc holds host-specific system-wide configuration files such as /etc/passwd, /etc/hosts, and /etc/os-release.",
+          mm: "/etc အောက်တွင် /etc/passwd၊ /etc/hosts နှင့် /etc/os-release ကဲ့သို့သော စနစ်ဆိုင်ရာ Configuration ဖိုင်များကို သိမ်းဆည်းသည်။"
+        }
+      },
+      {
+        topic: "Topic 2",
+        q: {
+          en: "Which command option allows 'mkdir' to create parent directories automatically if they do not already exist?",
+          mm: "မရှိသေးသော အထက်အဆင့် (Parent) Directory များကိုပါ အလိုအလျောက် တစ်ပါတည်း ဖန်တီးပေးနိုင်သည့် 'mkdir' ၏ Option မှာ အဘယ်နည်း။"
+        },
+        options: {
+          en: ["mkdir -r", "mkdir -p", "mkdir -f", "mkdir -a"],
+          mm: ["mkdir -r", "mkdir -p", "mkdir -f", "mkdir -a"]
+        },
+        answer: 1,
+        explanation: {
+          en: "The '-p' (--parents) option creates any missing intermediate parent directories without throwing an error.",
+          mm: "'-p' (--parents) option သည် ကြားခံ Directory များ မရှိသေးပါက အဆင့်ဆင့် အလိုအလျောက် ဖန်တီးပေးသည်။"
+        }
+      },
+      {
+        topic: "Topic 3",
+        q: {
+          en: "Which command creates a gzip-compressed tar archive named 'backup.tar.gz' from the 'docs' directory?",
+          mm: "'docs' directory ကို gzip ဖြင့် ချုံ့ထားသော 'backup.tar.gz' archive ဖိုင်အဖြစ် ဖန်တီးပေးမည့် Command မှာ အဘယ်နည်း။"
+        },
+        options: {
+          en: ["tar -xzvf backup.tar.gz docs", "tar -czvf backup.tar.gz docs", "gzip -c docs > backup.tar.gz", "tar -tvf backup.tar.gz docs"],
+          mm: ["tar -xzvf backup.tar.gz docs", "tar -czvf backup.tar.gz docs", "gzip -c docs > backup.tar.gz", "tar -tvf backup.tar.gz docs"]
+        },
+        answer: 1,
+        explanation: {
+          en: "-c creates an archive, -z filters through gzip, -v shows verbose progress, and -f specifies the archive filename.",
+          mm: "-c သည် အသစ်ဖန်တီးရန်၊ -z သည် gzip ဖြင့်ချုံ့ရန်၊ -v သည် အသေးစိတ်ပြရန်နှင့် -f သည် ဖိုင်အမည်သတ်မှတ်ရန် ဖြစ်သည်။"
+        }
+      },
+      {
+        topic: "Topic 3",
+        q: {
+          en: "What does the '>>' redirection operator do in a Bash shell?",
+          mm: "Bash shell တွင် '>>' redirection သင်္ကေတက မည်သည့်အလုပ်ကို လုပ်ဆောင်သနည်း။"
+        },
+        options: {
+          en: ["Overwrites the destination file with standard output", "Appends standard output to the end of the destination file", "Redirects standard error only", "Pipes output to another command"],
+          mm: ["ဖိုင်ထဲရှိ မူလစာသားများကို ဖျက်ပြီး အသစ်ရေးသွင်းသည်", "ရလဒ်ကို ဖိုင်၏ အောက်ဆုံးတွင် ထပ်ပေါင်းထည့်သည်", "Error များကိုသာ ဖိုင်ထဲသို့ ပို့ပေးသည်", "အခြား Command တစ်ခုသို့ တိုက်ရိုက်ပေးပို့သည်"]
+        },
+        answer: 1,
+        explanation: {
+          en: "Single '>' truncates and overwrites a file, whereas double '>>' appends stdout to the end of the file without erasing existing data.",
+          mm: "'>' တစ်ခုတည်းသည် မူလစာသားကို ဖျက်ပစ်ပြီး '>>' နှစ်ခုသည် မူလစာသား၏ အောက်ဆုံးတွင် ထပ်ပေါင်းထည့်ပေးသည်။"
+        }
+      },
+      {
+        topic: "Topic 4",
+        q: {
+          en: "Which command displays human-readable available and used disk space for all mounted filesystems?",
+          mm: "ချိတ်ဆက်ထားသော Disk များ၏ သိုလှောင်မှုပမာဏ အသုံးပြုပြီးနှင့် လက်ကျန်ကို ဖတ်ရလွယ်ကူသော ယူနစ် (GB/MB) ဖြင့် ပြသပေးသည့် Command မှာ အဘယ်နည်း။"
+        },
+        options: {
+          en: ["free -h", "df -h", "du -s", "lsblk -f"],
+          mm: ["free -h", "df -h", "du -s", "lsblk -f"]
+        },
+        answer: 1,
+        explanation: {
+          en: "'df -h' (disk free, human-readable) reports filesystem disk space usage in KB, MB, or GB.",
+          mm: "'df -h' (disk free, human-readable) သည် Hard Disk နေရာလွတ်များကို MB/GB ယူနစ်များဖြင့် ရှင်းလင်းစွာ ပြသပေးသည်။"
+        }
+      },
+      {
+        topic: "Topic 5",
+        q: {
+          en: "Which octal permission mode corresponds to 'rwxr-xr-x' (owner can read/write/execute; group and others can read/execute)?",
+          mm: "'rwxr-xr-x' (ပိုင်ရှင်က ဖတ်/ရေး/မောင်းနှင်ခွင့်ရှိပြီး အခြားသူများက ဖတ်/မောင်းနှင်ခွင့်သာရှိသော) ခွင့်ပြုချက်၏ ဂဏန်းတန်ဖိုး (Octal) မှာ အဘယ်နည်း။"
+        },
+        options: {
+          en: ["644", "777", "755", "700"],
+          mm: ["644", "777", "755", "700"]
+        },
+        answer: 2,
+        explanation: {
+          en: "rwx = 4+2+1 = 7, r-x = 4+0+1 = 5, r-x = 4+0+1 = 5 -> 755.",
+          mm: "rwx = 4+2+1 = 7၊ r-x = 4+0+1 = 5၊ r-x = 4+0+1 = 5 ဖြစ်သောကြောင့် 755 ဖြစ်သည်။"
+        }
+      },
+      {
+        topic: "Topic 5",
+        q: {
+          en: "What is the purpose of the sticky bit (+t) on the /tmp directory?",
+          mm: "/tmp directory ပေါ်တွင် Sticky bit (+t) သတ်မှတ်ထားရခြင်း၏ ရည်ရွယ်ချက်မှာ အဘယ်နည်း။"
+        },
+        options: {
+          en: ["Prevents any user from creating files in /tmp", "Allows users to delete or rename only the files they own in /tmp", "Automatically encrypts all files placed in /tmp", "Forces all files in /tmp to belong to the root group"],
+          mm: ["မည်သူ့ကိုမျှ /tmp ထဲတွင် ဖိုင်အသစ်ဖန်တီးခွင့် မပေးရန်", "/tmp ထဲတွင် မိမိကိုယ်တိုင်ပိုင်ဆိုင်သော ဖိုင်ကိုသာ ဖျက်ခွင့်/အမည်ပြောင်းခွင့် ရှိစေရန်", "/tmp ထဲမှ ဖိုင်အားလုံးကို အလိုအလျောက် Encrypt လုပ်ရန်", "ဖိုင်အားလုံးကို root အုပ်စုပိုင်အဖြစ် ပြောင်းလဲရန်"]
+        },
+        answer: 1,
+        explanation: {
+          en: "With the sticky bit set (drwxrwxrwt), any user can create files in /tmp, but users cannot delete or rename files owned by other users.",
+          mm: "Sticky bit (drwxrwxrwt) ကြောင့် အများသုံး /tmp ထဲတွင် လူတိုင်းဖိုင်ဖန်တီးနိုင်သော်လည်း အခြားသူပိုင်ဆိုင်သော ဖိုင်များကို ဝင်ရောက်ဖျက်ဆီးခြင်း မပြုနိုင်ပါ။"
+        }
+      }
+    ];
+
+    /*************************************************************************
+     * 4. VIRTUAL IN-MEMORY LINUX FILESYSTEM & BASH ENGINE
+     *************************************************************************/
+    function createDefaultFilesystem() {
+      const now = "Dec 12 16:30";
+      return {
+        type: "dir",
+        perms: "rwxr-xr-x",
+        owner: "root",
+        group: "root",
+        mtime: now,
+        children: {
+          bin: {
+            type: "dir",
+            perms: "rwxr-xr-x",
+            owner: "root",
+            group: "root",
+            mtime: now,
+            children: {
+              bash: { type: "file", perms: "rwxr-xr-x", owner: "root", group: "root", mtime: now, content: "[ELF 64-bit LSB executable: GNU Bash 5.2]" },
+              ls: { type: "file", perms: "rwxr-xr-x", owner: "root", group: "root", mtime: now, content: "[ELF 64-bit LSB executable: GNU coreutils ls]" },
+              grep: { type: "file", perms: "rwxr-xr-x", owner: "root", group: "root", mtime: now, content: "[ELF 64-bit LSB executable: GNU grep]" }
+            }
+          },
+          etc: {
+            type: "dir",
+            perms: "rwxr-xr-x",
+            owner: "root",
+            group: "root",
+            mtime: now,
+            children: {
+              "os-release": {
+                type: "file",
+                perms: "rw-r--r--",
+                owner: "root",
+                group: "root",
+                mtime: now,
+                content: 'NAME="Ubuntu"\nVERSION="24.04.1 LTS (Noble Numbat)"\nID=ubuntu\nID_LIKE=debian\nPRETTY_NAME="Ubuntu 24.04.1 LTS"\nVERSION_ID="24.04"\nHOME_URL="https://www.ubuntu.com/"'
+              },
+              passwd: {
+                type: "file",
+                perms: "rw-r--r--",
+                owner: "root",
+                group: "root",
+                mtime: now,
+                content: "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nstudent:x:1000:1000:LPI Student,,,:/home/student:/bin/bash"
+              },
+              shadow: {
+                type: "file",
+                perms: "rw-r-----",
+                owner: "root",
+                group: "shadow",
+                mtime: now,
+                content: "Permission denied: /etc/shadow is readable only by root."
+              },
+              group: {
+                type: "file",
+                perms: "rw-r--r--",
+                owner: "root",
+                group: "root",
+                mtime: now,
+                content: "root:x:0:\nsudo:x:27:student\nstudent:x:1000:\ndevelopers:x:1001:student"
+              },
+              hosts: {
+                type: "file",
+                perms: "rw-r--r--",
+                owner: "root",
+                group: "root",
+                mtime: now,
+                content: "127.0.0.1\tlocalhost\n127.0.1.1\tlpi-lab.local lpi-lab\n10.0.2.15\tweb-server.internal"
+              },
+              "resolv.conf": {
+                type: "file",
+                perms: "rw-r--r--",
+                owner: "root",
+                group: "root",
+                mtime: now,
+                content: "nameserver 1.1.1.1\nnameserver 8.8.8.8\nsearch lpi-lab.local"
+              }
+            }
+          },
+          home: {
+            type: "dir",
+            perms: "rwxr-xr-x",
+            owner: "root",
+            group: "root",
+            mtime: now,
+            children: {
+              student: {
+                type: "dir",
+                perms: "rwxr-xr-x",
+                owner: "student",
+                group: "student",
+                mtime: now,
+                children: {
+                  ".bashrc": {
+                    type: "file",
+                    perms: "rw-r--r--",
+                    owner: "student",
+                    group: "student",
+                    mtime: now,
+                    content: "# ~/.bashrc: executed by bash(1) for non-login shells.\nexport PS1='\\u@\\h:\\w\\$ '\nexport EDITOR=nano\nalias ll='ls -la'"
+                  },
+                  "notes.txt": {
+                    type: "file",
+                    perms: "rw-r--r--",
+                    owner: "student",
+                    group: "student",
+                    mtime: now,
+                    content: "LPI Linux Essentials 010-200 Study Notes\n1. Everything in Linux is a file.\n2. Use man or --help when unsure about command flags.\n3. Always verify permissions before executing scripts."
+                  },
+                  "users.csv": {
+                    type: "file",
+                    perms: "rw-r--r--",
+                    owner: "student",
+                    group: "student",
+                    mtime: now,
+                    content: "thura,admin,yangon\nayeaye,developer,mandalay\nkyawkyaw,devops,naypyidaw\nsusu,analyst,taunggyi\nminmin,developer,yangon"
+                  },
+                  "deploy.sh": {
+                    type: "file",
+                    perms: "rw-r--r--",
+                    owner: "student",
+                    group: "student",
+                    mtime: now,
+                    content: "#!/bin/bash\necho \"Starting deployment check on $(hostname)...\"\necho \"Current user: $USER\"\necho \"Deployment completed successfully!\""
+                  },
+                  docs: {
+                    type: "dir",
+                    perms: "rwxr-xr-x",
+                    owner: "student",
+                    group: "student",
+                    mtime: now,
+                    children: {
+                      "readme.md": {
+                        type: "file",
+                        perms: "rw-r--r--",
+                        owner: "student",
+                        group: "student",
+                        mtime: now,
+                        content: "# Welcome to LPI 010-200 Lab\nPractice navigating directories with cd, ls, and pwd."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          var: {
+            type: "dir",
+            perms: "rwxr-xr-x",
+            owner: "root",
+            group: "root",
+            mtime: now,
+            children: {
+              log: {
+                type: "dir",
+                perms: "rwxr-xr-x",
+                owner: "root",
+                group: "syslog",
+                mtime: now,
+                children: {
+                  syslog: {
+                    type: "file",
+                    perms: "rw-r-----",
+                    owner: "root",
+                    group: "syslog",
+                    mtime: now,
+                    content: "Dec 12 08:12:01 lpi-lab systemd[1]: Started OpenSSH server daemon.\nDec 12 08:15:44 lpi-lab sshd[1042]: Accepted publickey for student from 192.168.1.20\nDec 12 09:02:11 lpi-lab sshd[1109]: FAILED password for invalid user admin from 203.0.113.45\nDec 12 09:02:15 lpi-lab sshd[1109]: FAILED password for invalid user root from 203.0.113.45\nDec 12 10:30:00 lpi-lab CRON[1201]: (root) CMD (/usr/local/bin/backup.sh)\nDec 12 11:45:19 lpi-lab kernel: [14210.55] eth0: link up 1000Mbps full-duplex\nDec 12 13:10:05 lpi-lab nginx[1310]: 200 GET /index.html 12ms\nDec 12 14:22:38 lpi-lab auth[1402]: FAILED login attempt on tty1"
+                  }
+                }
+              }
+            }
+          },
+          tmp: {
+            type: "dir",
+            perms: "rwxrwxrwt",
+            owner: "root",
+            group: "root",
+            mtime: now,
+            children: {
+              "session.tmp": {
+                type: "file",
+                perms: "rw-rw-rw-",
+                owner: "student",
+                group: "student",
+                mtime: now,
+                content: "Temporary session cache data."
+              }
+            }
+          }
+        }
+      };
+    }
+
+    // Application State
+    let state = {
+      lang: localStorage.getItem("lpi_lang") || "en",
+      dualMode: localStorage.getItem("lpi_dual") === "true",
+      currentTopicIndex: parseInt(localStorage.getItem("lpi_topic") || "0", 10),
+      completedLabs: JSON.parse(localStorage.getItem("lpi_labs") || "{}"),
+      discoveredEggs: JSON.parse(localStorage.getItem("lpi_eggs") || "{}"),
+      currentTipIndex: 0,
+      currentQuoteIndex: 0,
+      activeTipsTab: "tips",
+      quizSubmitted: false,
+      quizAnswers: {},
+      viewMode: "learn", // 'learn' | 'quiz'
+      cwd: "/home/student",
+      env: {
+        USER: "student",
+        HOME: "/home/student",
+        SHELL: "/bin/bash",
+        PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        HOSTNAME: "lpi-lab",
+        LANG: "en_US.UTF-8"
+      },
+      cmdHistory: [],
+      historyPointer: -1,
+      termExpanded: false
+    };
+
+    let virtualFS = createDefaultFilesystem();
+
+    /*************************************************************************
+     * 5. PATH RESOLUTION & FILESYSTEM HELPERS
+     *************************************************************************/
+    function resolvePath(inputPath, cwd = state.cwd) {
+      if (!inputPath || inputPath === "~") return state.env.HOME;
+      let path = inputPath;
+      if (path.startsWith("~/")) {
+        path = state.env.HOME + path.slice(1);
+      }
+      if (!path.startsWith("/")) {
+        path = (cwd === "/" ? "" : cwd) + "/" + path;
+      }
+      const parts = path.split("/");
+      const stack = [];
+      for (const part of parts) {
+        if (!part || part === ".") continue;
+        if (part === "..") {
+          stack.pop();
+        } else {
+          stack.push(part);
+        }
+      }
+      return "/" + stack.join("/");
+    }
+
+    function getNodeByPath(fsRoot, absPath) {
+      if (absPath === "/") return fsRoot;
+      const parts = absPath.split("/").filter(Boolean);
+      let curr = fsRoot;
+      for (const p of parts) {
+        if (!curr || curr.type !== "dir" || !curr.children[p]) return null;
+        curr = curr.children[p];
+      }
+      return curr;
+    }
+
+    function getParentAndName(fsRoot, absPath) {
+      if (absPath === "/") return { parent: null, name: "" };
+      const parts = absPath.split("/").filter(Boolean);
+      const name = parts.pop();
+      const parentPath = "/" + parts.join("/");
+      const parent = getNodeByPath(fsRoot, parentPath);
+      return { parent, name, parentPath };
+    }
+
+    function formatPromptPath(cwd) {
+      if (cwd === state.env.HOME) return "~";
+      if (cwd.startsWith(state.env.HOME + "/")) {
+        return "~" + cwd.slice(state.env.HOME.length);
+      }
+      return cwd;
+    }
+
+    function octalToPerms(octalStr) {
+      const clean = octalStr.replace(/^0+/, "") || "0";
+      const digits = clean.slice(-3).padStart(3, "0");
+      const map = ["---", "--x", "-w-", "-wx", "r--", "r-x", "rw-", "rwx"];
+      let res = "";
+      for (const d of digits) {
+        const idx = parseInt(d, 10);
+        if (isNaN(idx) || idx < 0 || idx > 7) return null;
+        res += map[idx];
+      }
+      if (clean.length === 4 && clean[0] === "1") {
+        // Sticky bit
+        res = res.slice(0, 8) + (res[8] === "x" ? "t" : "T");
+      }
+      return res;
+    }
+
+    function applySymbolicPerms(currentPerms, spec) {
+      // Supports e.g. +x, u+x, g-w, o=r, a+r, +t
+      const match = spec.match(/^([ugoa]*)([+-=])([rwxXst]+)$/);
+      if (!match) return null;
+      let [, who, op, perms] = match;
+      if (!who || who === "a") who = "ugo";
+      const chars = currentPerms.split("");
+      if (perms.includes("t")) {
+        chars[8] = op === "-" ? (chars[8] === "t" ? "x" : "-") : (chars[8] === "x" || chars[8] === "t" ? "t" : "T");
+        return chars.join("");
+      }
+      const offsets = { u: 0, g: 3, o: 6 };
+      const pIdx = { r: 0, w: 1, x: 2 };
+      for (const w of who) {
+        const base = offsets[w];
+        if (op === "=") {
+          chars[base] = "-";
+          chars[base + 1] = "-";
+          chars[base + 2] = "-";
+        }
+        for (const p of perms) {
+          if (pIdx[p] !== undefined) {
+            chars[base + pIdx[p]] = op === "-" ? "-" : p;
+          }
+        }
+      }
+      return chars.join("");
+    }
+
+    /*************************************************************************
+     * 6. SHELL COMMAND INTERPRETER (SUPPORTS PIPES, REDIRECTION & CORE CMDS)
+     *************************************************************************/
+    function tokenizeCommand(line) {
+      const tokens = [];
+      let current = "";
+      let inSingle = false;
+      let inDouble = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === "'" && !inDouble) {
+          inSingle = !inSingle;
+        } else if (ch === '"' && !inSingle) {
+          inDouble = !inDouble;
+        } else if (!inSingle && !inDouble && /\s/.test(ch)) {
+          if (current.length > 0) {
+            tokens.push(current);
+            current = "";
+          }
+        } else {
+          current += ch;
+        }
+      }
+      if (current.length > 0) tokens.push(current);
+      return tokens;
+    }
+
+    function expandVariables(str) {
+      return str
+        .replace(/\$\(hostname\)/g, state.env.HOSTNAME)
+        .replace(/\$USER\b/g, state.env.USER)
+        .replace(/\$HOME\b/g, state.env.HOME)
+        .replace(/\$SHELL\b/g, state.env.SHELL)
+        .replace(/\$PWD\b/g, state.cwd)
+        .replace(/\$HOSTNAME\b/g, state.env.HOSTNAME);
+    }
+
+    function expandHistoryAndBraces(rawLine) {
+      let line = rawLine;
+      const lastCmd = state.cmdHistory.length > 0 ? state.cmdHistory[state.cmdHistory.length - 1] : "";
+      if (lastCmd) {
+        if (line.includes("!!")) {
+          line = line.replace(/!!/g, lastCmd);
+        }
+        if (line.includes("!$")) {
+          const lastTokens = tokenizeCommand(lastCmd);
+          const lastArg = lastTokens.length > 0 ? lastTokens[lastTokens.length - 1] : "";
+          line = line.replace(/!\$/g, lastArg);
+        }
+      }
+      // Simple numeric brace expansion e.g. file_{1..5}.txt
+      line = line.replace(/([^\s{}]*)\{(\d+)\.\.(\d+)\}([^\s{}]*)/g, (_, pre, startStr, endStr, post) => {
+        const start = parseInt(startStr, 10);
+        const end = parseInt(endStr, 10);
+        if (Math.abs(end - start) > 30) return `${pre}{${start}..${end}}${post}`;
+        const step = start <= end ? 1 : -1;
+        const expanded = [];
+        for (let n = start; step > 0 ? n <= end : n >= end; n += step) {
+          expanded.push(`${pre}${n}${post}`);
+        }
+        return expanded.join(" ");
+      });
+      return line;
+    }
+
+    function unlockEasterEgg(eggId) {
+      if (!state.discoveredEggs[eggId]) {
+        state.discoveredEggs[eggId] = true;
+        localStorage.setItem("lpi_eggs", JSON.stringify(state.discoveredEggs));
+        updateEggBadgeUI();
+        const eggObj = EASTER_EGGS.find(e => e.id === eggId);
+        const eggLabel = eggObj ? eggObj.name[state.lang] : eggId;
+        showToast(`${UI_STRINGS[state.lang].eggDiscoveredToast} (${eggLabel})`);
+      }
+    }
+
+    function updateEggBadgeUI() {
+      const count = Object.keys(state.discoveredEggs).filter(k => state.discoveredEggs[k]).length;
+      const badge = document.getElementById("eggProgressBadge");
+      if (badge) badge.textContent = `🥚 ${count}/${EASTER_EGGS.length}`;
+      const modalCounter = document.getElementById("modalEggCounter");
+      if (modalCounter) modalCounter.textContent = `${count}/${EASTER_EGGS.length}`;
+    }
+
+    function triggerSteamLocomotiveAnimation() {
+      const container = document.getElementById("terminalOutput");
+      const pre = document.createElement("pre");
+      pre.className = "text-amber-300 font-mono text-[11px] sm:text-xs leading-tight overflow-hidden py-1";
+      container.appendChild(pre);
+
+      const trainArt = [
+        "      ====        ________                ___________ ",
+        "  _D _|  |_______/        \\__I_I_____===__|_________| ",
+        "   |(_)---  |   H\\________/ |   |        =|___ ___|   ",
+        "   /     |  |   H  |  |     |   |         ||_| |_||   ",
+        "  |      |  |   H  |__--------------------| [___] |   ",
+        "  | ________|___H__/__|_____/[][]~\\_______|       |   ",
+        "  |/ |   |-----------I_____I [][] []  D   |=======|__ ",
+        "__/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Y___________|__ ",
+        " |/-=|___|=    ||    ||    ||    |_____/~\\___/        ",
+        "  \\_/      \\O=====O=====O=====O_/      \\_/            "
+      ];
+
+      let offset = 46;
+      const timer = setInterval(() => {
+        const pad = " ".repeat(Math.max(0, offset));
+        const sliceStart = offset < 0 ? Math.abs(offset) : 0;
+        pre.textContent = trainArt.map(line => pad + line.slice(sliceStart)).join("\n");
+        container.scrollTop = container.scrollHeight;
+        offset -= 3;
+        if (offset < -56) {
+          clearInterval(timer);
+          pre.textContent = "🚂 Choo-choo! (Tip: You typed 'sl' instead of 'ls'!)";
+        }
+      }, 65);
+    }
+
+    function triggerMatrixAnimation() {
+      const container = document.getElementById("terminalOutput");
+      const pre = document.createElement("pre");
+      pre.className = "text-emerald-400 font-mono text-[11px] sm:text-xs leading-tight py-1 select-none";
+      container.appendChild(pre);
+
+      const chars = "01アイウエオカキクケコサシスセソLINUX010200$#@%";
+      let frames = 0;
+      const timer = setInterval(() => {
+        const rows = [];
+        for (let r = 0; r < 8; r++) {
+          let row = "";
+          for (let c = 0; c < 48; c++) {
+            row += Math.random() > 0.45 ? chars[Math.floor(Math.random() * chars.length)] : " ";
+          }
+          rows.push(row);
+        }
+        pre.textContent = rows.join("\n");
+        container.scrollTop = container.scrollHeight;
+        frames++;
+        if (frames >= 22) {
+          clearInterval(timer);
+          pre.textContent += "\n[Matrix simulation complete — Wake up, Neo... Follow the white penguin 🐧]";
+        }
+      }, 90);
+    }
+
+    function executeSingleStage(rawStage, stdinText = "") {
+      // Handle output redirection (> or >>)
+      let redirectMode = null;
+      let redirectTarget = null;
+      let cmdPart = rawStage.trim();
+
+      const appendIdx = cmdPart.indexOf(">>");
+      const writeIdx = cmdPart.indexOf(">");
+      if (appendIdx !== -1) {
+        redirectMode = "append";
+        redirectTarget = cmdPart.slice(appendIdx + 2).trim();
+        cmdPart = cmdPart.slice(0, appendIdx).trim();
+      } else if (writeIdx !== -1) {
+        redirectMode = "write";
+        redirectTarget = cmdPart.slice(writeIdx + 1).trim();
+        cmdPart = cmdPart.slice(0, writeIdx).trim();
+      }
+
+      const tokens = tokenizeCommand(cmdPart);
+      if (tokens.length === 0) return { out: "", isError: false };
+
+      let cmd = tokens[0];
+      const args = tokens.slice(1).map(expandVariables);
+
+      // Support executing ./script.sh or /path/to/script.sh
+      if (cmd.startsWith("./") || cmd.startsWith("/") || cmd.startsWith("~/")) {
+        const scriptPath = resolvePath(cmd);
+        const node = getNodeByPath(virtualFS, scriptPath);
+        if (!node) return { out: `bash: ${cmd}: No such file or directory`, isError: true };
+        if (node.type === "dir") return { out: `bash: ${cmd}: Is a directory`, isError: true };
+        if (!node.perms.includes("x")) return { out: `bash: ${cmd}: Permission denied (hint: try chmod +x or chmod 755)`, isError: true };
+        return runScriptContent(node.content, redirectMode, redirectTarget);
+      }
+
+      let out = "";
+      let isError = false;
+
+      switch (cmd) {
+        case "help": {
+          out = [
+            "LPI 010-200 Virtual Linux Bash Shell — Supported Commands:",
+            "  Navigation & Files : pwd, ls [-la], cd, mkdir [-p], touch, cp [-r], mv, rm [-rf], find",
+            "  Viewing & Editing  : cat, head [-n], tail [-n], echo, wc [-l/-w/-c], sort, uniq, cut",
+            "  Search & Archives  : grep [-i/-n/-v], tar [-czvf/-xzvf], gzip, gunzip",
+            "  System & Hardware  : uname [-a], lscpu, free [-h], df [-h], lsblk, ps, date, env, history",
+            "  Users & Security   : id, whoami, chmod [755/+x/+t], chown, man <cmd>, bash <script.sh>",
+            "  Fun Easter Eggs    : sl, cowsay [-f tux|dragon], fortune, cmatrix, apt moo, tux, starwars, factor, rev, ddate, yes",
+            "  Shell Operators    : Pipes (cmd1 | cmd2), Redirection (> and >>), Chaining (&&), !!, !$, {1..5}, Tab completion"
+          ].join("\n");
+          break;
+        }
+
+        case "sudo": {
+          if (args.length === 0) {
+            out = "usage: sudo command...";
+            isError = true;
+          } else {
+            return executeSingleStage(args.join(" "), stdinText);
+          }
+          break;
+        }
+
+        case "sl": {
+          unlockEasterEgg("sl");
+          triggerSteamLocomotiveAnimation();
+          return { out: "", isError: false };
+        }
+
+        case "cmatrix":
+        case "matrix": {
+          unlockEasterEgg("cmatrix");
+          triggerMatrixAnimation();
+          return { out: "", isError: false };
+        }
+
+        case "fortune": {
+          unlockEasterEgg("fortune");
+          const pool = state.lang === "mm" ? FORTUNES_MM : FORTUNES_EN;
+          out = pool[Math.floor(Math.random() * pool.length)];
+          break;
+        }
+
+        case "cowsay": {
+          unlockEasterEgg("cowsay");
+          let creature = "cow";
+          const msgParts = [];
+          for (let i = 0; i < args.length; i++) {
+            if (args[i] === "-f" && args[i + 1]) {
+              creature = args[i + 1].toLowerCase();
+              i++;
+            } else {
+              msgParts.push(args[i]);
+            }
+          }
+          const rawMsg = msgParts.join(" ").trim() || stdinText.trim() || "Moo! Keep learning Linux 010-200!";
+          const cleanMsg = rawMsg.replace(/\s+/g, " ");
+          const border = "-".repeat(Math.min(44, cleanMsg.length + 2));
+          const bubble = ` ${border}\n< ${cleanMsg} >\n ${border}`;
+
+          if (creature === "tux") {
+            out = [
+              bubble,
+              "   \\",
+              "    \\   .--.",
+              "       |o_o |",
+              "       |:_/ |",
+              "      //   \\ \\",
+              "     (|     | )",
+              "    /'\\_   _/`\\",
+              "    \\___)=(___/"
+            ].join("\n");
+          } else if (creature === "dragon") {
+            out = [
+              bubble,
+              "      \\                    / \\  //\\",
+              "       \\    |\\___/|      /   \\//  \\\\",
+              "            /0  0  \\__  /    //  | \\ \\",
+              "           /     /  \\/_/    //   |  \\  \\",
+              "           @_^_@'/   \\/_   //    |   \\   \\"
+            ].join("\n");
+          } else {
+            out = [
+              bubble,
+              "        \\   ^__^",
+              "         \\  (oo)\\_______",
+              "            (__)\\       )\\/\\",
+              "                ||----w |",
+              "                ||     ||"
+            ].join("\n");
+          }
+          break;
+        }
+
+        case "apt":
+        case "apt-get": {
+          if (args[0] === "moo") {
+            unlockEasterEgg("apt-moo");
+            out = [
+              "                 (__) ",
+              "                 (oo) ",
+              "           /------\\/ ",
+              "          / |    ||   ",
+              "         *  /\\---/\\   ",
+              "            ~~   ~~   ",
+              "...\"Have you mooed today?\"..."
+            ].join("\n");
+          } else {
+            out = `${cmd} 2.7.14 (amd64) — Try '${cmd} moo' for a classic Debian/Ubuntu secret!`;
+          }
+          break;
+        }
+
+        case "tux": {
+          unlockEasterEgg("tux");
+          out = [
+            "       .--.",
+            "      |o_o |   Hi! I'm Tux, the official Linux mascot!",
+            "      |:_/ |   Created by Larry Ewing in 1996 after Linus Torvalds",
+            "     //   \\ \\  mentioned he liked penguins (and got nibbled by one in Canberra).",
+            "    (|     | ) Kernel 0.01 was announced on August 25, 1991!",
+            "   /'\\_   _/`\\",
+            "   \\___)=(___/"
+          ].join("\n");
+          break;
+        }
+
+        case "starwars": {
+          unlockEasterEgg("starwars");
+          out = [
+            "        .       .        *       .         .",
+            "   *        A long time ago in a /dev/galaxy",
+            "        .      far, far away...       *",
+            "                 ___________",
+            "         .   _.-'           '-._   .",
+            "            /  [ IMPERIAL ]     \\",
+            "           |   [   TIE    ]      |   *pew* *pew*",
+            "            \\  [ FIGHTER  ]     /",
+            "             '-._           _.-'",
+            "                 '---------'",
+            "   May the --force be with you (except on rm -rf /)!"
+          ].join("\n");
+          break;
+        }
+
+        case "telnet": {
+          if (args[0] && args[0].includes("blinkenlights")) {
+            unlockEasterEgg("starwars");
+            out = [
+              "Trying 213.136.8.188...",
+              "Connected to towel.blinkenlights.nl.",
+              "=== ASCII STAR WARS EPISODE IV ===",
+              "   C-3PO: \"Did you hear that? They've shut down the main reactor!\"",
+              "   R2-D2: \"Beep-boop-whistle!\" (Run 'starwars' anytime)"
+            ].join("\n");
+          } else {
+            out = `telnet: Unable to connect to remote host: Connection refused (Try 'telnet towel.blinkenlights.nl')`;
+            isError = true;
+          }
+          break;
+        }
+
+        case "factor": {
+          unlockEasterEgg("factor");
+          const numStr = args[0] || stdinText.trim();
+          const n = parseInt(numStr, 10);
+          if (isNaN(n) || n < 2 || n > 1000000000) {
+            out = `factor: '${numStr || ""}' is not a valid integer between 2 and 1,000,000,000`;
+            isError = true;
+          } else {
+            let temp = n;
+            const factors = [];
+            for (let d = 2; d * d <= temp; d++) {
+              while (temp % d === 0) {
+                factors.push(d);
+                temp = Math.floor(temp / d);
+              }
+            }
+            if (temp > 1) factors.push(temp);
+            out = `${n}: ${factors.join(" ")}`;
+          }
+          break;
+        }
+
+        case "rev": {
+          unlockEasterEgg("rev");
+          let text = stdinText;
+          if (args[0]) {
+            const node = getNodeByPath(virtualFS, resolvePath(args[0]));
+            if (node && node.type === "file") {
+              text = node.content;
+            } else {
+              text = args.join(" ");
+            }
+          }
+          out = text.split("\n").map(line => line.split("").reverse().join("")).join("\n");
+          break;
+        }
+
+        case "ddate": {
+          unlockEasterEgg("ddate");
+          const seasons = ["Chaos", "Discord", "Confusion", "Bureaucracy", "The Aftermath"];
+          const weekdays = ["Sweetmorn", "Boomtime", "Pungenday", "Prickle-Prickle", "Setting Orange"];
+          const now = new Date();
+          const start = new Date(now.getFullYear(), 0, 0);
+          const dayOfYear = Math.floor((now - start) / 86400000);
+          const season = seasons[Math.floor((dayOfYear - 1) / 73) % 5];
+          const dayOfSeason = ((dayOfYear - 1) % 73) + 1;
+          const weekday = weekdays[(dayOfYear - 1) % 5];
+          const yold = now.getFullYear() + 1166;
+          out = `Today is ${weekday}, the ${dayOfSeason}th day of ${season} in the YOLD ${yold}`;
+          break;
+        }
+
+        case "yes": {
+          const phrase = args.length > 0 ? args.join(" ") : "y";
+          const lines = Array(18).fill(phrase);
+          lines.push(`... [Output capped at 18 lines in browser shell to protect your CPU! Press Ctrl+C in real Bash]`);
+          out = lines.join("\n");
+          break;
+        }
+
+        case "clear":
+          clearTerminal();
+          return { out: "", isError: false, cleared: true };
+
+        case "pwd":
+          out = state.cwd;
+          break;
+
+        case "whoami":
+          out = state.env.USER;
+          break;
+
+        case "id":
+          out = "uid=1000(student) gid=1000(student) groups=1000(student),27(sudo),1001(developers)";
+          break;
+
+        case "date":
+          out = new Date().toUTCString();
+          break;
+
+        case "env":
+          out = Object.entries(state.env).map(([k, v]) => `${k}=${v}`).join("\n");
+          break;
+
+        case "export": {
+          for (const a of args) {
+            const eq = a.indexOf("=");
+            if (eq !== -1) {
+              state.env[a.slice(0, eq)] = a.slice(eq + 1);
+            }
+          }
+          break;
+        }
+
+        case "history":
+          out = state.cmdHistory.map((c, idx) => `  ${idx + 1}  ${c}`).join("\n");
+          break;
+
+        case "uname": {
+          if (args.includes("-a")) {
+            out = "Linux lpi-lab 6.8.0-45-generic #45-Ubuntu SMP PREEMPT_DYNAMIC x86_64 GNU/Linux";
+          } else if (args.includes("-r")) {
+            out = "6.8.0-45-generic";
+          } else if (args.includes("-m")) {
+            out = "x86_64";
+          } else {
+            out = "Linux";
+          }
+          break;
+        }
+
+        case "lscpu":
+          out = [
+            "Architecture:             x86_64",
+            "  CPU op-mode(s):         32-bit, 64-bit",
+            "  Address sizes:          46 bits physical, 48 bits virtual",
+            "  Byte Order:             Little Endian",
+            "CPU(s):                   4",
+            "  On-line CPU(s) list:    0-3",
+            "Model name:               Intel(R) Core(TM) i7-12700H @ 2.30GHz",
+            "Virtualization:           VT-x"
+          ].join("\n");
+          break;
+
+        case "free":
+          out = [
+            "               total        used        free      shared  buff/cache   available",
+            "Mem:           7.8Gi       1.9Gi       3.4Gi       124Mi       2.5Gi       5.6Gi",
+            "Swap:          2.0Gi          0B       2.0Gi"
+          ].join("\n");
+          break;
+
+        case "df":
+          out = [
+            "Filesystem      Size  Used Avail Use% Mounted on",
+            "/dev/sda1        50G   14G   34G  30% /",
+            "tmpfs           3.9G  1.2M  3.9G   1% /dev/shm",
+            "/dev/sdb1       100G   22G   73G  24% /mnt/data"
+          ].join("\n");
+          break;
+
+        case "lsblk":
+          out = [
+            "NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS",
+            "sda      8:0    0   50G  0 disk ",
+            "└─sda1   8:1    0   50G  0 part /",
+            "sdb      8:16   0  100G  0 disk ",
+            "└─sdb1   8:17   0  100G  0 part /mnt/data"
+          ].join("\n");
+          break;
+
+        case "ps":
+          out = [
+            "  PID TTY          TIME CMD",
+            " 1001 pts/0    00:00:00 bash",
+            " 1042 ?        00:00:01 sshd",
+            " 1185 pts/0    00:00:00 ps"
+          ].join("\n");
+          break;
+
+        case "ip":
+          out = [
+            "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 state UNKNOWN",
+            "    inet 127.0.0.1/8 scope host lo",
+            "2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP",
+            "    inet 10.0.2.15/24 brd 10.0.2.255 scope global dynamic eth0"
+          ].join("\n");
+          break;
+
+        case "ping": {
+          const target = args.find(a => !a.startsWith("-")) || "127.0.0.1";
+          out = [
+            `PING ${target} (${target === "localhost" ? "127.0.0.1" : target}) 56(84) bytes of data.`,
+            `64 bytes from ${target}: icmp_seq=1 ttl=64 time=0.42 ms`,
+            `64 bytes from ${target}: icmp_seq=2 ttl=64 time=0.39 ms`,
+            `--- ${target} ping statistics ---`,
+            `2 packets transmitted, 2 received, 0% packet loss`
+          ].join("\n");
+          break;
+        }
+
+        case "ss":
+          out = [
+            "Netid  State   Recv-Q  Send-Q   Local Address:Port   Peer Address:Port",
+            "tcp    LISTEN  0       128            0.0.0.0:22          0.0.0.0:*",
+            "tcp    LISTEN  0       511            0.0.0.0:80          0.0.0.0:*"
+          ].join("\n");
+          break;
+
+        case "cd": {
+          const target = args[0] || "~";
+          const abs = resolvePath(target);
+          const node = getNodeByPath(virtualFS, abs);
+          if (!node) {
+            out = `bash: cd: ${target}: No such file or directory`;
+            isError = true;
+          } else if (node.type !== "dir") {
+            out = `bash: cd: ${target}: Not a directory`;
+            isError = true;
+          } else {
+            state.cwd = abs;
+            updatePromptUI();
+          }
+          break;
+        }
+
+        case "ls": {
+          let showAll = false;
+          let longFmt = false;
+          let dirOnly = false;
+          const targets = [];
+          for (const a of args) {
+            if (a.startsWith("-")) {
+              if (a.includes("a")) showAll = true;
+              if (a.includes("l")) longFmt = true;
+              if (a.includes("d")) dirOnly = true;
+            } else {
+              targets.push(a);
+            }
+          }
+          if (targets.length === 0) targets.push(".");
+          const results = [];
+          for (const t of targets) {
+            const abs = resolvePath(t);
+            const node = getNodeByPath(virtualFS, abs);
+            if (!node) {
+              results.push(`ls: cannot access '${t}': No such file or directory`);
+              isError = true;
+              continue;
+            }
+            if (node.type === "file" || dirOnly) {
+              const name = abs === "/" ? "/" : t;
+              if (longFmt) {
+                const prefix = node.type === "dir" ? "d" : "-";
+                const size = node.type === "dir" ? 4096 : (node.content || "").length;
+                results.push(`${prefix}${node.perms} 1 ${node.owner} ${node.group} ${String(size).padStart(5, " ")} ${node.mtime} ${name}`);
+              } else {
+                results.push(name);
+              }
+            } else {
+              let names = Object.keys(node.children);
+              if (!showAll) names = names.filter(n => !n.startsWith("."));
+              names.sort();
+              if (showAll) names = [".", "..", ...names];
+              if (longFmt) {
+                const lines = [`total ${names.length * 4}`];
+                for (const n of names) {
+                  const child = (n === "." || n === "..") ? node : node.children[n];
+                  const prefix = child.type === "dir" ? "d" : "-";
+                  const size = child.type === "dir" ? 4096 : (child.content || "").length;
+                  const display = child.type === "dir" ? `${n}/` : n;
+                  lines.push(`${prefix}${child.perms} 1 ${child.owner} ${child.group} ${String(size).padStart(5, " ")} ${child.mtime} ${display}`);
+                }
+                results.push(lines.join("\n"));
+              } else {
+                results.push(names.map(n => {
+                  const child = (n === "." || n === "..") ? node : node.children[n];
+                  return child.type === "dir" ? `${n}/` : n;
+                }).join("  "));
+              }
+            }
+          }
+          out = results.join("\n");
+          break;
+        }
+
+        case "mkdir": {
+          const parents = args.includes("-p");
+          const dirs = args.filter(a => !a.startsWith("-"));
+          if (dirs.length === 0) {
+            out = "mkdir: missing operand";
+            isError = true;
+            break;
+          }
+          for (const d of dirs) {
+            const abs = resolvePath(d);
+            if (parents) {
+              const parts = abs.split("/").filter(Boolean);
+              let curr = virtualFS;
+              for (const p of parts) {
+                if (!curr.children[p]) {
+                  curr.children[p] = {
+                    type: "dir",
+                    perms: "rwxr-xr-x",
+                    owner: state.env.USER,
+                    group: state.env.USER,
+                    mtime: "Dec 12 16:35",
+                    children: {}
+                  };
+                }
+                curr = curr.children[p];
+              }
+            } else {
+              const { parent, name } = getParentAndName(virtualFS, abs);
+              if (!parent || parent.type !== "dir") {
+                out = `mkdir: cannot create directory '${d}': No such file or directory`;
+                isError = true;
+              } else if (parent.children[name]) {
+                out = `mkdir: cannot create directory '${d}': File exists`;
+                isError = true;
+              } else {
+                parent.children[name] = {
+                  type: "dir",
+                  perms: "rwxr-xr-x",
+                  owner: state.env.USER,
+                  group: state.env.USER,
+                  mtime: "Dec 12 16:35",
+                  children: {}
+                };
+              }
+            }
+          }
+          break;
+        }
+
+        case "touch": {
+          if (args.length === 0) {
+            out = "touch: missing file operand";
+            isError = true;
+            break;
+          }
+          for (const f of args) {
+            if (f.startsWith("-")) continue;
+            const abs = resolvePath(f);
+            const { parent, name } = getParentAndName(virtualFS, abs);
+            if (!parent || parent.type !== "dir") {
+              out = `touch: cannot touch '${f}': No such file or directory`;
+              isError = true;
+            } else if (parent.children[name]) {
+              parent.children[name].mtime = "Dec 12 16:35";
+            } else {
+              parent.children[name] = {
+                type: "file",
+                perms: "rw-r--r--",
+                owner: state.env.USER,
+                group: state.env.USER,
+                mtime: "Dec 12 16:35",
+                content: ""
+              };
+            }
+          }
+          break;
+        }
+
+        case "echo": {
+          out = args.filter(a => a !== "-e" && a !== "-n").join(" ");
+          break;
+        }
+
+        case "cat": {
+          const files = args.filter(a => !a.startsWith("-"));
+          if (files.length === 0) {
+            out = stdinText;
+            break;
+          }
+          const parts = [];
+          for (const f of files) {
+            const abs = resolvePath(f);
+            const node = getNodeByPath(virtualFS, abs);
+            if (!node) {
+              parts.push(`cat: ${f}: No such file or directory`);
+              isError = true;
+            } else if (node.type === "dir") {
+              parts.push(`cat: ${f}: Is a directory`);
+              isError = true;
+            } else {
+              parts.push(node.content);
+            }
+          }
+          out = parts.join("\n");
+          break;
+        }
+
+        case "head":
+        case "tail": {
+          let nLines = 10;
+          const files = [];
+          for (let i = 0; i < args.length; i++) {
+            if (args[i] === "-n" && args[i + 1]) {
+              nLines = parseInt(args[i + 1], 10) || 10;
+              i++;
+            } else if (/^-\d+$/.test(args[i])) {
+              nLines = parseInt(args[i].slice(1), 10) || 10;
+            } else if (!args[i].startsWith("-")) {
+              files.push(args[i]);
+            }
+          }
+          let text = stdinText;
+          if (files.length > 0) {
+            const node = getNodeByPath(virtualFS, resolvePath(files[0]));
+            if (!node || node.type !== "file") {
+              out = `${cmd}: cannot open '${files[0]}' for reading`;
+              isError = true;
+              break;
+            }
+            text = node.content;
+          }
+          const lines = text.split("\n");
+          out = (cmd === "head" ? lines.slice(0, nLines) : lines.slice(-nLines)).join("\n");
+          break;
+        }
+
+        case "wc": {
+          let mode = "all";
+          const files = [];
+          for (const a of args) {
+            if (a === "-l") mode = "l";
+            else if (a === "-w") mode = "w";
+            else if (a === "-c") mode = "c";
+            else if (!a.startsWith("-")) files.push(a);
+          }
+          let text = stdinText;
+          let label = "";
+          if (files.length > 0) {
+            const node = getNodeByPath(virtualFS, resolvePath(files[0]));
+            if (!node || node.type !== "file") {
+              out = `wc: ${files[0]}: No such file or directory`;
+              isError = true;
+              break;
+            }
+            text = node.content;
+            label = " " + files[0];
+          }
+          const lineCount = text === "" ? 0 : text.split("\n").length;
+          const wordCount = text.trim() === "" ? 0 : text.trim().split(/\s+/).length;
+          const byteCount = text.length;
+          if (mode === "l") out = `${lineCount}${label}`;
+          else if (mode === "w") out = `${wordCount}${label}`;
+          else if (mode === "c") out = `${byteCount}${label}`;
+          else out = `  ${lineCount}   ${wordCount}  ${byteCount}${label}`;
+          break;
+        }
+
+        case "grep": {
+          let ignoreCase = false;
+          let invert = false;
+          let lineNumbers = false;
+          const positional = [];
+          for (const a of args) {
+            if (a.startsWith("-")) {
+              if (a.includes("i")) ignoreCase = true;
+              if (a.includes("v")) invert = true;
+              if (a.includes("n")) lineNumbers = true;
+            } else {
+              positional.push(a);
+            }
+          }
+          if (positional.length === 0) {
+            out = "Usage: grep [OPTION]... PATTERNS [FILE]...";
+            isError = true;
+            break;
+          }
+          const pattern = positional[0];
+          let text = stdinText;
+          if (positional[1]) {
+            const node = getNodeByPath(virtualFS, resolvePath(positional[1]));
+            if (!node || node.type !== "file") {
+              out = `grep: ${positional[1]}: No such file or directory`;
+              isError = true;
+              break;
+            }
+            text = node.content;
+          }
+          const regex = new RegExp(pattern, ignoreCase ? "i" : "");
+          const lines = text.split("\n");
+          const matched = [];
+          lines.forEach((line, idx) => {
+            const hit = regex.test(line);
+            if ((hit && !invert) || (!hit && invert)) {
+              matched.push(lineNumbers ? `${idx + 1}:${line}` : line);
+            }
+          });
+          out = matched.join("\n");
+          break;
+        }
+
+        case "sort": {
+          let reverse = args.includes("-r");
+          const fileArg = args.find(a => !a.startsWith("-"));
+          let text = stdinText;
+          if (fileArg) {
+            const node = getNodeByPath(virtualFS, resolvePath(fileArg));
+            if (!node || node.type !== "file") {
+              out = `sort: cannot read: ${fileArg}: No such file or directory`;
+              isError = true;
+              break;
+            }
+            text = node.content;
+          }
+          const lines = text.split("\n").filter(l => l.length > 0).sort();
+          if (reverse) lines.reverse();
+          out = lines.join("\n");
+          break;
+        }
+
+        case "uniq": {
+          const lines = stdinText.split("\n");
+          const res = [];
+          for (const l of lines) {
+            if (res.length === 0 || res[res.length - 1] !== l) res.push(l);
+          }
+          out = res.join("\n");
+          break;
+        }
+
+        case "cut": {
+          let delim = "\t";
+          let field = 1;
+          let fileArg = null;
+          for (let i = 0; i < args.length; i++) {
+            if (args[i].startsWith("-d")) {
+              delim = args[i].length > 2 ? args[i].slice(2) : (args[++i] || "\t");
+            } else if (args[i].startsWith("-f")) {
+              const fStr = args[i].length > 2 ? args[i].slice(2) : (args[++i] || "1");
+              field = parseInt(fStr, 10) || 1;
+            } else if (!args[i].startsWith("-")) {
+              fileArg = args[i];
+            }
+          }
+          let text = stdinText;
+          if (fileArg) {
+            const node = getNodeByPath(virtualFS, resolvePath(fileArg));
+            if (!node || node.type !== "file") {
+              out = `cut: ${fileArg}: No such file or directory`;
+              isError = true;
+              break;
+            }
+            text = node.content;
+          }
+          out = text
+            .split("\n")
+            .filter(l => l.length > 0)
+            .map(l => (l.split(delim)[field - 1] ?? ""))
+            .join("\n");
+          break;
+        }
+
+        case "cp": {
+          const files = args.filter(a => !a.startsWith("-"));
+          if (files.length < 2) {
+            out = "cp: missing destination file operand";
+            isError = true;
+            break;
+          }
+          const srcAbs = resolvePath(files[0]);
+          const dstAbs = resolvePath(files[1]);
+          const srcNode = getNodeByPath(virtualFS, srcAbs);
+          if (!srcNode) {
+            out = `cp: cannot stat '${files[0]}': No such file or directory`;
+            isError = true;
+            break;
+          }
+          const dstNode = getNodeByPath(virtualFS, dstAbs);
+          const cloneNode = JSON.parse(JSON.stringify(srcNode));
+          if (dstNode && dstNode.type === "dir") {
+            const baseName = srcAbs.split("/").filter(Boolean).pop();
+            dstNode.children[baseName] = cloneNode;
+          } else {
+            const { parent, name } = getParentAndName(virtualFS, dstAbs);
+            if (!parent || parent.type !== "dir") {
+              out = `cp: cannot create regular file '${files[1]}': No such file or directory`;
+              isError = true;
+            } else {
+              parent.children[name] = cloneNode;
+            }
+          }
+          break;
+        }
+
+        case "mv": {
+          const files = args.filter(a => !a.startsWith("-"));
+          if (files.length < 2) {
+            out = "mv: missing destination file operand";
+            isError = true;
+            break;
+          }
+          const srcAbs = resolvePath(files[0]);
+          const dstAbs = resolvePath(files[1]);
+          const { parent: srcParent, name: srcName } = getParentAndName(virtualFS, srcAbs);
+          if (!srcParent || !srcParent.children[srcName]) {
+            out = `mv: cannot stat '${files[0]}': No such file or directory`;
+            isError = true;
+            break;
+          }
+          const nodeToMove = srcParent.children[srcName];
+          const dstNode = getNodeByPath(virtualFS, dstAbs);
+          if (dstNode && dstNode.type === "dir") {
+            dstNode.children[srcName] = nodeToMove;
+            delete srcParent.children[srcName];
+          } else {
+            const { parent: dstParent, name: dstName } = getParentAndName(virtualFS, dstAbs);
+            if (!dstParent || dstParent.type !== "dir") {
+              out = `mv: cannot move '${files[0]}' to '${files[1]}': No such file or directory`;
+              isError = true;
+            } else {
+              dstParent.children[dstName] = nodeToMove;
+              delete srcParent.children[srcName];
+            }
+          }
+          break;
+        }
+
+        case "rm": {
+          const files = args.filter(a => !a.startsWith("-"));
+          const recursive = args.some(a => a.startsWith("-") && (a.includes("r") || a.includes("R")));
+          if (files.length === 0) {
+            out = "rm: missing operand";
+            isError = true;
+            break;
+          }
+          for (const f of files) {
+            const abs = resolvePath(f);
+            if (abs === "/" || abs === "/home" || abs === "/home/student") {
+              out = `rm: refusing to remove protected directory '${f}'`;
+              isError = true;
+              continue;
+            }
+            const { parent, name } = getParentAndName(virtualFS, abs);
+            if (!parent || !parent.children[name]) {
+              out = `rm: cannot remove '${f}': No such file or directory`;
+              isError = true;
+            } else if (parent.children[name].type === "dir" && !recursive) {
+              out = `rm: cannot remove '${f}': Is a directory (use -r)`;
+              isError = true;
+            } else {
+              delete parent.children[name];
+            }
+          }
+          break;
+        }
+
+        case "chmod": {
+          if (args.length < 2) {
+            out = "chmod: missing operand";
+            isError = true;
+            break;
+          }
+          const modeSpec = args[0];
+          const target = args[1];
+          const abs = resolvePath(target);
+          const node = getNodeByPath(virtualFS, abs);
+          if (!node) {
+            out = `chmod: cannot access '${target}': No such file or directory`;
+            isError = true;
+            break;
+          }
+          let newPerms = null;
+          if (/^[0-7]{3,4}$/.test(modeSpec)) {
+            newPerms = octalToPerms(modeSpec);
+          } else {
+            newPerms = applySymbolicPerms(node.perms, modeSpec);
+          }
+          if (!newPerms) {
+            out = `chmod: invalid mode: '${modeSpec}'`;
+            isError = true;
+          } else {
+            node.perms = newPerms;
+          }
+          break;
+        }
+
+        case "chown": {
+          if (args.length < 2) {
+            out = "chown: missing operand";
+            isError = true;
+            break;
+          }
+          const ownerSpec = args[0];
+          const target = args[1];
+          const node = getNodeByPath(virtualFS, resolvePath(target));
+          if (!node) {
+            out = `chown: cannot access '${target}': No such file or directory`;
+            isError = true;
+          } else {
+            const [u, g] = ownerSpec.split(":");
+            if (u) node.owner = u;
+            if (g) node.group = g;
+          }
+          break;
+        }
+
+        case "find": {
+          const searchRoot = args[0] && !args[0].startsWith("-") ? args[0] : ".";
+          const nameIdx = args.indexOf("-name");
+          const pattern = nameIdx !== -1 ? args[nameIdx + 1] : null;
+          const regex = pattern ? new RegExp("^" + pattern.replace(/\./g, "\\.").replace(/\*/g, ".*") + "$") : null;
+          const startAbs = resolvePath(searchRoot);
+          const startNode = getNodeByPath(virtualFS, startAbs);
+          if (!startNode) {
+            out = `find: '${searchRoot}': No such file or directory`;
+            isError = true;
+            break;
+          }
+          const found = [];
+          function walk(node, displayPath, name) {
+            if (!regex || regex.test(name)) found.push(displayPath);
+            if (node.type === "dir") {
+              for (const childName of Object.keys(node.children)) {
+                const nextDisplay = displayPath === "/" ? `/${childName}` : `${displayPath}/${childName}`;
+                walk(node.children[childName], nextDisplay, childName);
+              }
+            }
+          }
+          walk(startNode, searchRoot, startAbs.split("/").pop() || "/");
+          out = found.join("\n");
+          break;
+        }
+
+        case "tar": {
+          const flags = args[0] || "";
+          const archiveName = args[1];
+          if (!archiveName) {
+            out = "tar: You must specify an archive file";
+            isError = true;
+            break;
+          }
+          if (flags.includes("c")) {
+            const target = args[2] || ".";
+            const absArchive = resolvePath(archiveName);
+            const { parent, name } = getParentAndName(virtualFS, absArchive);
+            if (parent && parent.type === "dir") {
+              parent.children[name] = {
+                type: "file",
+                perms: "rw-r--r--",
+                owner: state.env.USER,
+                group: state.env.USER,
+                mtime: "Dec 12 16:35",
+                content: `[TAR.GZ ARCHIVE OF ${target}]`
+              };
+              out = flags.includes("v") ? `tar: creating archive '${archiveName}' from '${target}'... Done.` : "";
+            }
+          } else if (flags.includes("x")) {
+            const node = getNodeByPath(virtualFS, resolvePath(archiveName));
+            if (!node) {
+              out = `tar: ${archiveName}: Cannot open: No such file or directory`;
+              isError = true;
+            } else {
+              out = flags.includes("v") ? `tar: extracting '${archiveName}'... Done.` : "";
+            }
+          } else {
+            out = `tar: listing contents of '${archiveName}'`;
+          }
+          break;
+        }
+
+        case "gzip": {
+          const target = args[0];
+          if (!target) {
+            out = "gzip: missing file operand";
+            isError = true;
+            break;
+          }
+          const abs = resolvePath(target);
+          const { parent, name } = getParentAndName(virtualFS, abs);
+          if (!parent || !parent.children[name]) {
+            out = `gzip: ${target}: No such file or directory`;
+            isError = true;
+          } else {
+            parent.children[name + ".gz"] = {
+              ...parent.children[name],
+              content: `[GZIP COMPRESSED: ${parent.children[name].content}]`
+            };
+            delete parent.children[name];
+          }
+          break;
+        }
+
+        case "gunzip": {
+          const target = args[0];
+          if (!target || !target.endsWith(".gz")) {
+            out = `gunzip: ${target || ""}: unknown suffix -- ignored`;
+            isError = true;
+            break;
+          }
+          const abs = resolvePath(target);
+          const { parent, name } = getParentAndName(virtualFS, abs);
+          if (!parent || !parent.children[name]) {
+            out = `gunzip: ${target}: No such file or directory`;
+            isError = true;
+          } else {
+            const origName = name.slice(0, -3);
+            const raw = parent.children[name].content.replace(/^\[GZIP COMPRESSED:\s*/, "").replace(/\]$/, "");
+            parent.children[origName] = { ...parent.children[name], content: raw };
+            delete parent.children[name];
+          }
+          break;
+        }
+
+        case "bash":
+        case "sh": {
+          const scriptArg = args[0];
+          if (!scriptArg) {
+            out = `${cmd}: missing script operand`;
+            isError = true;
+            break;
+          }
+          const node = getNodeByPath(virtualFS, resolvePath(scriptArg));
+          if (!node || node.type !== "file") {
+            out = `${cmd}: ${scriptArg}: No such file or directory`;
+            isError = true;
+            break;
+          }
+          return runScriptContent(node.content, redirectMode, redirectTarget);
+        }
+
+        case "man": {
+          const topic = args[0];
+          const manPages = {
+            ls: "LS(1) — list directory contents\nSYNOPSIS: ls [-la] [FILE]...\n  -a  do not ignore entries starting with .\n  -l  use a long listing format showing permissions, owner, group, size",
+            grep: "GREP(1) — print lines that match patterns\nSYNOPSIS: grep [-inv] PATTERN [FILE]...\n  -i  ignore case distinctions\n  -n  prefix each line of output with the 1-based line number\n  -v  invert the sense of matching, to select non-matching lines",
+            chmod: "CHMOD(1) — change file mode bits\nSYNOPSIS: chmod [OCTAL|SYMBOLIC] FILE...\n  Examples: chmod 755 script.sh | chmod +x script.sh | chmod +t /tmp",
+            tar: "TAR(1) — an archiving utility\nSYNOPSIS: tar -czvf archive.tar.gz dir/ (create) | tar -xzvf archive.tar.gz (extract)"
+          };
+          if (!topic) {
+            out = "What manual page do you want? Try: man ls, man grep, man chmod, man tar";
+          } else if (manPages[topic]) {
+            out = manPages[topic];
+          } else {
+            out = `Manual entry for ${topic}(1): Standard GNU/Linux utility. Use '${topic} --help' for quick options.`;
+          }
+          break;
+        }
+
+        default:
+          out = `bash: ${cmd}: command not found (type 'help' to see available commands)`;
+          isError = true;
+      }
+
+      // Apply redirection if requested
+      if (!isError && redirectMode && redirectTarget) {
+        const targetAbs = resolvePath(redirectTarget);
+        const { parent, name } = getParentAndName(virtualFS, targetAbs);
+        if (!parent || parent.type !== "dir") {
+          return { out: `bash: ${redirectTarget}: No such file or directory`, isError: true };
+        }
+        if (redirectMode === "append" && parent.children[name] && parent.children[name].type === "file") {
+          const prev = parent.children[name].content;
+          parent.children[name].content = prev ? `${prev}\n${out}` : out;
+        } else {
+          parent.children[name] = {
+            type: "file",
+            perms: "rw-r--r--",
+            owner: state.env.USER,
+            group: state.env.USER,
+            mtime: "Dec 12 16:35",
+            content: out
+          };
+        }
+        return { out: "", isError: false };
+      }
+
+      return { out, isError };
+    }
+
+    function runScriptContent(content, redirectMode, redirectTarget) {
+      const lines = content.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+      const outputs = [];
+      for (const l of lines) {
+        const res = executeSingleStage(l);
+        if (res.out) outputs.push(res.out);
+      }
+      const joined = outputs.join("\n");
+      if (redirectMode && redirectTarget) {
+        const targetAbs = resolvePath(redirectTarget);
+        const { parent, name } = getParentAndName(virtualFS, targetAbs);
+        if (parent && parent.type === "dir") {
+          parent.children[name] = {
+            type: "file",
+            perms: "rw-r--r--",
+            owner: state.env.USER,
+            group: state.env.USER,
+            mtime: "Dec 12 16:35",
+            content: joined
+          };
+        }
+        return { out: "", isError: false };
+      }
+      return { out: joined, isError: false };
+    }
+
+    function executeFullCommandLine(rawLine) {
+      const expandedLine = expandHistoryAndBraces(rawLine.trim());
+      const trimmed = expandedLine.trim();
+      if (!trimmed) return;
+
+      // Record in history
+      state.cmdHistory.push(trimmed);
+      state.historyPointer = state.cmdHistory.length;
+
+      // Echo prompt + command in terminal
+      appendTerminalLine(`${state.env.USER}@${state.env.HOSTNAME}:${formatPromptPath(state.cwd)}$ ${trimmed}`, "prompt");
+
+      // Support '&&' command chaining
+      const chainedCommands = trimmed.split("&&").map(c => c.trim()).filter(Boolean);
+      for (const chainCmd of chainedCommands) {
+        // Support '|' pipeline
+        const stages = chainCmd.split("|").map(s => s.trim()).filter(Boolean);
+        let pipeBuffer = "";
+        let stageFailed = false;
+
+        for (let i = 0; i < stages.length; i++) {
+          const result = executeSingleStage(stages[i], pipeBuffer);
+          if (result.cleared) return;
+          if (result.isError) {
+            if (result.out) appendTerminalLine(result.out, "error");
+            stageFailed = true;
+            break;
+          }
+          pipeBuffer = result.out;
+        }
+
+        if (stageFailed) break;
+        if (pipeBuffer) {
+          appendTerminalLine(pipeBuffer, "output");
+        }
+      }
+    }
+
+    /*************************************************************************
+     * 7. TERMINAL UI HELPERS & AUTOCOMPLETE
+     *************************************************************************/
+    function appendTerminalLine(text, type = "output") {
+      const container = document.getElementById("terminalOutput");
+      const div = document.createElement("div");
+      div.className = "whitespace-pre-wrap break-words";
+      if (type === "prompt") {
+        div.classList.add("text-emerald-400", "font-semibold", "pt-1");
+      } else if (type === "error") {
+        div.classList.add("text-rose-400");
+      } else if (type === "system") {
+        div.classList.add("text-cyan-400");
+      } else {
+        div.classList.add("text-slate-200");
+      }
+      div.textContent = text;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function clearTerminal() {
+      document.getElementById("terminalOutput").innerHTML = "";
+    }
+
+    function updatePromptUI() {
+      const shortCwd = formatPromptPath(state.cwd);
+      document.getElementById("terminalPrompt").textContent = `${state.env.USER}@${state.env.HOSTNAME}:${shortCwd}$`;
+      document.getElementById("termHeaderCwd").textContent = shortCwd;
+    }
+
+    function focusTerminalInput() {
+      document.getElementById("terminalInput").focus();
+    }
+
+    function submitTerminalInput() {
+      const input = document.getElementById("terminalInput");
+      const val = input.value;
+      input.value = "";
+      executeFullCommandLine(val);
+    }
+
+    function runCommandInTerminal(cmd) {
+      // Ensure terminal is visible on mobile if hidden
+      const termPane = document.getElementById("terminalPane");
+      if (termPane.classList.contains("hidden")) {
+        termPane.classList.remove("hidden");
+      }
+      executeFullCommandLine(cmd);
+      focusTerminalInput();
+    }
+
+    function resetFilesystem() {
+      virtualFS = createDefaultFilesystem();
+      state.cwd = "/home/student";
+      updatePromptUI();
+      appendTerminalLine("[System] Virtual Linux filesystem restored to default snapshot.", "system");
+      showToast(UI_STRINGS[state.lang].fsResetToast);
+    }
+
+    function toggleTerminalExpand() {
+      const termPane = document.getElementById("terminalPane");
+      const contentPane = document.getElementById("contentPane");
+      state.termExpanded = !state.termExpanded;
+      if (state.termExpanded) {
+        contentPane.classList.add("hidden");
+        termPane.classList.remove("lg:w-[46%]", "xl:w-[48%]");
+        termPane.classList.add("lg:w-full");
+      } else {
+        contentPane.classList.remove("hidden");
+        termPane.classList.remove("lg:w-full");
+        termPane.classList.add("lg:w-[46%]", "xl:w-[48%]");
+      }
+    }
+
+    function toggleMobileTerminal() {
+      const termPane = document.getElementById("terminalPane");
+      termPane.classList.toggle("hidden");
+    }
+
+    // Keyboard shortcuts for terminal: Enter, ArrowUp/Down history, Tab autocomplete
+    document.getElementById("terminalInput").addEventListener("keydown", (e) => {
+      const input = e.target;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitTerminalInput();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (state.historyPointer > 0) {
+          state.historyPointer--;
+          input.value = state.cmdHistory[state.historyPointer];
+        }
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (state.historyPointer < state.cmdHistory.length - 1) {
+          state.historyPointer++;
+          input.value = state.cmdHistory[state.historyPointer];
+        } else {
+          state.historyPointer = state.cmdHistory.length;
+          input.value = "";
+        }
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        handleTabAutocomplete(input);
+      }
+    });
+
+    function handleTabAutocomplete(input) {
+      const val = input.value;
+      const parts = val.split(/\s+/);
+      const last = parts[parts.length - 1] || "";
+
+      if (parts.length === 1) {
+        const cmds = ["help", "clear", "pwd", "ls", "cd", "mkdir", "touch", "cat", "head", "tail", "cp", "mv", "rm", "echo", "grep", "find", "wc", "sort", "uniq", "cut", "chmod", "chown", "id", "whoami", "uname", "df", "free", "lscpu", "lsblk", "ps", "ip", "ping", "ss", "history", "man", "tar", "gzip", "gunzip", "bash", "date", "env", "sl", "cowsay", "fortune", "cmatrix", "apt", "tux", "starwars", "factor", "rev", "ddate", "yes", "sudo"];
+        const matches = cmds.filter(c => c.startsWith(last));
+        if (matches.length === 1) {
+          input.value = matches[0] + " ";
+        }
+      } else {
+        // Autocomplete file/dir in current directory
+        const slashIdx = last.lastIndexOf("/");
+        const dirPart = slashIdx !== -1 ? last.slice(0, slashIdx + 1) : "";
+        const prefix = slashIdx !== -1 ? last.slice(slashIdx + 1) : last;
+        const targetDirAbs = dirPart ? resolvePath(dirPart) : state.cwd;
+        const dirNode = getNodeByPath(virtualFS, targetDirAbs);
+        if (dirNode && dirNode.type === "dir") {
+          const matches = Object.keys(dirNode.children).filter(k => k.startsWith(prefix));
+          if (matches.length === 1) {
+            const completed = matches[0];
+            const isDir = dirNode.children[completed].type === "dir";
+            parts[parts.length - 1] = dirPart + completed + (isDir ? "/" : "");
+            input.value = parts.join(" ");
+          }
+        }
+      }
+    }
+
+    /*************************************************************************
+     * 8. BILINGUAL RENDERING & LESSON / LAB / QUIZ CONTROLLERS
+     *************************************************************************/
+    function getBilingualText(obj) {
+      if (!obj) return "";
+      if (state.dualMode) {
+        return `<span class="block text-slate-100">${obj.en}</span><span class="block text-emerald-300/90 myanmar-text text-[0.95em] mt-1">${obj.mm}</span>`;
+      }
+      const text = obj[state.lang] || obj.en;
+      return state.lang === "mm" ? `<span class="myanmar-text">${text}</span>` : text;
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById("topicList");
+      list.innerHTML = "";
+
+      CURRICULUM.forEach((topic, idx) => {
+        const isActive = state.viewMode === "learn" && state.currentTopicIndex === idx;
+        const isLabDone = !!state.completedLabs[topic.id];
+
+        const btn = document.createElement("button");
+        btn.onclick = () => {
+          state.currentTopicIndex = idx;
+          localStorage.setItem("lpi_topic", String(idx));
+          switchView("learn");
+          closeMobileSidebar();
+        };
+        btn.className = `w-full text-left p-3 rounded-xl border transition-all flex items-start gap-2.5 ${
+          isActive
+            ? "bg-emerald-500/10 border-emerald-500/50 text-white shadow-sm"
+            : "bg-slate-900/50 border-slate-800/80 text-slate-300 hover:bg-slate-800/70 hover:border-slate-700"
+        }`;
+
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${
+            isLabDone
+              ? "bg-emerald-500 text-slate-950"
+              : isActive
+              ? "bg-cyan-500 text-slate-950"
+              : "bg-slate-800 text-slate-400"
+          }">
+            ${isLabDone ? "✓" : topic.number}
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Topic ${topic.number} • ${topic.weight}</span>
+            </div>
+            <p class="text-xs font-semibold leading-snug mt-0.5 ${state.lang === "mm" ? "myanmar-text" : ""}">
+              ${topic.title[state.lang]}
+            </p>
+          </div>
+        `;
+        list.appendChild(btn);
+      });
+
+      // Update lab counter badge
+      const doneCount = Object.keys(state.completedLabs).filter(k => state.completedLabs[k]).length;
+      document.getElementById("labProgressBadge").textContent = `${doneCount}/${CURRICULUM.length}`;
+    }
+
+    function renderLessonView() {
+      const container = document.getElementById("lessonContainer");
+      const topic = CURRICULUM[state.currentTopicIndex];
+      const lesson = topic.lessons[0];
+      const strings = UI_STRINGS[state.lang];
+      const isLabDone = !!state.completedLabs[topic.id];
+      const tip = LINUX_TIPS[state.currentTipIndex % LINUX_TIPS.length];
+      const quoteObj = LINUX_QUOTES[state.currentQuoteIndex % LINUX_QUOTES.length];
+
+      const sectionsHtml = lesson.sections.map(sec => `
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2.5">
+          <h3 class="text-sm sm:text-base font-bold text-cyan-300">${getBilingualText(sec.heading)}</h3>
+          <div class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line">${getBilingualText(sec.body)}</div>
+        </div>
+      `).join("");
+
+      const commandsHtml = lesson.commands.map(c => `
+        <div class="bg-slate-900 border border-slate-800 hover:border-emerald-500/40 rounded-xl p-3.5 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <code class="block font-mono text-xs sm:text-sm text-emerald-400 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800/90 overflow-x-auto">${c.cmd}</code>
+            <p class="text-xs text-slate-400">${getBilingualText(c.desc)}</p>
+          </div>
+          <button
+            onclick="runCommandInTerminal(${JSON.stringify(c.cmd).replace(/"/g, '&quot;')})"
+            class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 text-xs font-semibold shrink-0 transition flex items-center justify-center gap-1.5"
+          >
+            <span>▶</span>
+            <span>${strings.tryInTerm}</span>
+          </button>
+        </div>
+      `).join("");
+
+      container.innerHTML = `
+        <!-- Topic Header Card -->
+        <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/30 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 font-mono text-xs font-semibold">
+              LPI 010-200 • Topic ${topic.number}
+            </span>
+            <span class="text-xs font-mono text-slate-400">${strings.examWeight} <strong class="text-emerald-400">${topic.weight}</strong></span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-bold text-white leading-snug">${getBilingualText(topic.title)}</h2>
+          <p class="text-xs sm:text-sm text-emerald-400 font-semibold mt-1">${getBilingualText(lesson.title)}</p>
+          <p class="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">${getBilingualText(lesson.summary)}</p>
+        </div>
+
+        <!-- Cyclable Did You Know? / Linux Pro Tip Banner -->
+        <div class="bg-gradient-to-r from-amber-950/30 via-slate-900 to-slate-900 border border-amber-500/35 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm">💡</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">${strings.didYouKnow} (${(state.currentTipIndex % LINUX_TIPS.length) + 1}/${LINUX_TIPS.length})</span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-white">${getBilingualText(tip.title)}</p>
+            <p class="text-xs text-slate-300 leading-relaxed">${getBilingualText(tip.desc)}</p>
+          </div>
+          <div class="flex sm:flex-col items-center gap-2 shrink-0">
+            <button
+              onclick="runCommandInTerminal(${JSON.stringify(tip.cmd).replace(/"/g, '&quot;')})"
+              class="w-full sm:w-auto px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500 text-amber-200 hover:text-slate-950 border border-amber-500/40 text-xs font-bold transition"
+            >
+              ▶ ${strings.tryInTerm}
+            </button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="cycleTip()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold border border-slate-700 transition">
+                ${strings.nextTipBtn}
+              </button>
+              <button onclick="openTipsModal('eggs')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[11px] font-semibold border border-slate-700 transition">
+                🥚 Secrets
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Iconic Linux & Open Source Quote Card -->
+        <div class="bg-gradient-to-r from-cyan-950/35 via-slate-900 to-slate-900 border border-cyan-500/35 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm">💬</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">${strings.quoteBannerTitle} (${(state.currentQuoteIndex % LINUX_QUOTES.length) + 1}/${LINUX_QUOTES.length})</span>
+            </div>
+            <blockquote class="text-xs sm:text-sm italic text-slate-100 leading-relaxed">
+              “${getBilingualText(quoteObj.quote)}”
+            </blockquote>
+            <p class="text-[11px] font-semibold text-emerald-400">
+              — ${quoteObj.author} <span class="text-slate-400 font-normal">(${quoteObj.role})</span>
+            </p>
+          </div>
+          <div class="flex sm:flex-col items-center gap-2 shrink-0">
+            <button
+              onclick="runCommandInTerminal(${JSON.stringify(`cowsay -f tux "${quoteObj.quote.en} — ${quoteObj.author}"`).replace(/"/g, '&quot;')})"
+              class="w-full sm:w-auto px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500 text-cyan-200 hover:text-slate-950 border border-cyan-500/40 text-xs font-bold transition"
+            >
+              🐧 ${strings.quoteToCowsayBtn}
+            </button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="cycleQuote()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold border border-slate-700 transition">
+                ${strings.nextQuoteBtn}
+              </button>
+              <button onclick="openTipsModal('quotes')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-[11px] font-semibold border border-slate-700 transition">
+                💬 All
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Core Concept Sections -->
+        <div class="space-y-4">
+          ${sectionsHtml}
+        </div>
+
+        <!-- Interactive Command Cards -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">${strings.keyCommandsTitle}</h3>
+          </div>
+          <div class="space-y-2.5">
+            ${commandsHtml}
+          </div>
+        </div>
+
+        <!-- Interactive Hands-On Lab Verification Box -->
+        <div class="rounded-2xl border ${isLabDone ? "border-emerald-500/60 bg-emerald-950/20" : "border-amber-500/40 bg-slate-900"} p-5 space-y-3 shadow-md">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-base">🧪</span>
+              <h3 class="text-sm sm:text-base font-bold text-white">${strings.labChallengeTitle}</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${
+              isLabDone
+                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                : "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+            }">
+              ${isLabDone ? strings.labCompletedBadge : strings.labPendingBadge}
+            </span>
+          </div>
+
+          <p class="text-xs font-semibold text-cyan-300">${getBilingualText(topic.lab.title)}</p>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${getBilingualText(topic.lab.instructions)}</p>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <details class="text-xs text-slate-400">
+              <summary class="cursor-pointer hover:text-slate-200 select-none">Need a hint?</summary>
+              <code class="block mt-1.5 font-mono text-emerald-300 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800">${topic.lab.hint}</code>
+            </details>
+
+            <button
+              onclick="verifyCurrentLab()"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 transition"
+            >
+              ${strings.verifyLabBtn}
+            </button>
+          </div>
+        </div>
+
+        <!-- Lesson Pagination Footer -->
+        <div class="flex items-center justify-between pt-2">
+          <button
+            onclick="navigateTopic(-1)"
+            ${state.currentTopicIndex === 0 ? "disabled" : ""}
+            class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300 hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition"
+          >
+            ${strings.prevLesson}
+          </button>
+          <button
+            onclick="navigateTopic(1)"
+            ${state.currentTopicIndex === CURRICULUM.length - 1 ? "disabled" : ""}
+            class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300 hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition"
+          >
+            ${strings.nextLesson}
+          </button>
+        </div>
+      `;
+    }
+
+    function verifyCurrentLab() {
+      const topic = CURRICULUM[state.currentTopicIndex];
+      const passed = topic.lab.check(virtualFS, state.cmdHistory);
+      if (passed) {
+        state.completedLabs[topic.id] = true;
+        localStorage.setItem("lpi_labs", JSON.stringify(state.completedLabs));
+        renderSidebar();
+        renderLessonView();
+        showToast(UI_STRINGS[state.lang].labSuccessToast);
+      } else {
+        showToast(UI_STRINGS[state.lang].labFailToast);
+      }
+    }
+
+    function navigateTopic(delta) {
+      const next = state.currentTopicIndex + delta;
+      if (next >= 0 && next < CURRICULUM.length) {
+        state.currentTopicIndex = next;
+        localStorage.setItem("lpi_topic", String(next));
+        renderSidebar();
+        renderLessonView();
+        document.getElementById("contentPane").scrollTop = 0;
+      }
+    }
+
+    function renderQuizView() {
+      const container = document.getElementById("quizContainer");
+      const strings = UI_STRINGS[state.lang];
+
+      let score = 0;
+      if (state.quizSubmitted) {
+        QUIZ_QUESTIONS.forEach((item, idx) => {
+          if (state.quizAnswers[idx] === item.answer) score++;
+        });
+      }
+
+      const questionsHtml = QUIZ_QUESTIONS.map((item, qIdx) => {
+        const selected = state.quizAnswers[qIdx];
+        const optsHtml = item.options[state.lang].map((optText, oIdx) => {
+          const isChecked = selected === oIdx;
+          let cardStyle = "bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300";
+
+          if (state.quizSubmitted) {
+            if (oIdx === item.answer) {
+              cardStyle = "bg-emerald-950/50 border-emerald-500 text-emerald-200";
+            } else if (isChecked && oIdx !== item.answer) {
+              cardStyle = "bg-rose-950/50 border-rose-500 text-rose-200";
+            }
+          } else if (isChecked) {
+            cardStyle = "bg-cyan-950/40 border-cyan-500 text-white";
+          }
+
+          return `
+            <button
+              onclick="selectQuizOption(${qIdx}, ${oIdx})"
+              ${state.quizSubmitted ? "disabled" : ""}
+              class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition flex items-center gap-3 ${cardStyle}"
+            >
+              <span class="w-6 h-6 rounded-full border border-current flex items-center justify-center font-mono text-xs shrink-0">
+                ${String.fromCharCode(65 + oIdx)}
+              </span>
+              <span class="${state.lang === "mm" ? "myanmar-text" : ""}">${optText}</span>
+            </button>
+          `;
+        }).join("");
+
+        const explanationHtml = state.quizSubmitted ? `
+          <div class="mt-3 p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300">
+            <strong class="text-cyan-400">${strings.explanationLabel}</strong>
+            <span class="ml-1">${getBilingualText(item.explanation)}</span>
+          </div>
+        ` : "";
+
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300">${item.topic} • Q${qIdx + 1}</span>
+            </div>
+            <p class="text-sm sm:text-base font-semibold text-white leading-relaxed">${getBilingualText(item.q)}</p>
+            <div class="space-y-2 pt-1">${optsHtml}</div>
+            ${explanationHtml}
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div class="bg-gradient-to-r from-slate-900 to-cyan-950/30 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-white">${strings.quizTitle}</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">${strings.quizSubtitle}</p>
+            </div>
+            ${state.quizSubmitted ? `
+              <div class="px-4 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-center shrink-0">
+                <span class="block text-[11px] uppercase tracking-wider text-emerald-300">${strings.scoreResult}</span>
+                <span class="font-mono text-xl font-bold text-white">${score} / ${QUIZ_QUESTIONS.length}</span>
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="space-y-4">
+            ${questionsHtml}
+          </div>
+
+          <div class="flex justify-end pt-2">
+            ${state.quizSubmitted ? `
+              <button onclick="retakeQuiz()" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs sm:text-sm font-bold shadow-lg transition">
+                ${strings.retakeQuizBtn}
+              </button>
+            ` : `
+              <button onclick="submitQuiz()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg transition">
+                ${strings.submitQuizBtn}
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectQuizOption(qIdx, oIdx) {
+      if (state.quizSubmitted) return;
+      state.quizAnswers[qIdx] = oIdx;
+      renderQuizView();
+    }
+
+    function submitQuiz() {
+      state.quizSubmitted = true;
+      renderQuizView();
+      document.getElementById("contentPane").scrollTop = 0;
+    }
+
+    function retakeQuiz() {
+      state.quizSubmitted = false;
+      state.quizAnswers = {};
+      renderQuizView();
+      document.getElementById("contentPane").scrollTop = 0;
+    }
+
+    /*************************************************************************
+     * 9. VIEW SWITCHING, LANGUAGE TOGGLE & INITIALIZATION
+     *************************************************************************/
+    function switchView(mode) {
+      state.viewMode = mode;
+      const lessonEl = document.getElementById("lessonContainer");
+      const quizEl = document.getElementById("quizContainer");
+
+      const desktopBtns = [document.getElementById("modeLearnBtn"), document.getElementById("modeQuizBtn")];
+      const mobileBtns = [document.getElementById("mobileLearnBtn"), document.getElementById("mobileQuizBtn")];
+
+      if (mode === "learn") {
+        lessonEl.classList.remove("hidden");
+        quizEl.classList.add("hidden");
+        desktopBtns[0].className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white shadow";
+        desktopBtns[1].className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white";
+        mobileBtns[0].className = "flex-1 py-1 rounded-md text-xs font-semibold bg-emerald-600 text-white";
+        mobileBtns[1].className = "flex-1 py-1 rounded-md text-xs font-semibold text-slate-400";
+        renderLessonView();
+      } else {
+        lessonEl.classList.add("hidden");
+        quizEl.classList.remove("hidden");
+        desktopBtns[1].className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-cyan-600 text-white shadow";
+        desktopBtns[0].className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white";
+        mobileBtns[1].className = "flex-1 py-1 rounded-md text-xs font-semibold bg-cyan-600 text-white";
+        mobileBtns[0].className = "flex-1 py-1 rounded-md text-xs font-semibold text-slate-400";
+        renderQuizView();
+      }
+      renderSidebar();
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      localStorage.setItem("lpi_lang", lang);
+
+      const enBtn = document.getElementById("langEnBtn");
+      const mmBtn = document.getElementById("langMmBtn");
+      if (lang === "en") {
+        enBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-cyan-600 text-white";
+        mmBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white myanmar-text";
+      } else {
+        mmBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-cyan-600 text-white myanmar-text";
+        enBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white";
+      }
+
+      // Translate static UI attributes
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (UI_STRINGS[lang][key]) {
+          el.textContent = UI_STRINGS[lang][key];
+        }
+      });
+
+      renderSidebar();
+      if (state.viewMode === "learn") renderLessonView();
+      else renderQuizView();
+    }
+
+    function toggleDualMode() {
+      state.dualMode = !state.dualMode;
+      localStorage.setItem("lpi_dual", String(state.dualMode));
+      const btn = document.getElementById("dualLangBtn");
+      if (state.dualMode) {
+        btn.classList.add("border-emerald-500", "text-emerald-300", "bg-emerald-950/40");
+      } else {
+        btn.classList.remove("border-emerald-500", "text-emerald-300", "bg-emerald-950/40");
+      }
+      if (state.viewMode === "learn") renderLessonView();
+      else renderQuizView();
+    }
+
+    function cycleTip() {
+      state.currentTipIndex = (state.currentTipIndex + 1) % LINUX_TIPS.length;
+      renderLessonView();
+    }
+
+    function cycleQuote() {
+      state.currentQuoteIndex = (state.currentQuoteIndex + 1) % LINUX_QUOTES.length;
+      renderLessonView();
+    }
+
+    function openTipsModal(defaultTab = "tips") {
+      state.activeTipsTab = defaultTab;
+      document.getElementById("tipsModal").classList.remove("hidden");
+      switchTipsTab(defaultTab);
+    }
+
+    function closeTipsModal() {
+      document.getElementById("tipsModal").classList.add("hidden");
+    }
+
+    function switchTipsTab(tab) {
+      state.activeTipsTab = tab;
+      const tipsBtn = document.getElementById("tabTipsBtn");
+      const eggsBtn = document.getElementById("tabEggsBtn");
+      const quotesBtn = document.getElementById("tabQuotesBtn");
+
+      tipsBtn.className = "px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-white shrink-0";
+      eggsBtn.className = "px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-white shrink-0";
+      quotesBtn.className = "px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-white shrink-0";
+
+      if (tab === "tips") {
+        tipsBtn.className = "px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-amber-400 text-amber-300 bg-slate-900 shrink-0";
+      } else if (tab === "eggs") {
+        eggsBtn.className = "px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-emerald-400 text-emerald-300 bg-slate-900 shrink-0";
+      } else {
+        quotesBtn.className = "px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-cyan-400 text-cyan-300 bg-slate-900 shrink-0";
+      }
+      renderTipsModalBody();
+    }
+
+    function renderTipsModalBody() {
+      const body = document.getElementById("tipsModalBody");
+      const strings = UI_STRINGS[state.lang];
+      updateEggBadgeUI();
+
+      if (state.activeTipsTab === "tips") {
+        body.innerHTML = LINUX_TIPS.map((t, idx) => `
+          <div class="bg-slate-950/80 border border-slate-800 hover:border-amber-500/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono text-[11px] font-bold">#${idx + 1}</span>
+                <h4 class="text-xs sm:text-sm font-bold text-white">${getBilingualText(t.title)}</h4>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">${getBilingualText(t.desc)}</p>
+              <code class="inline-block mt-1 font-mono text-xs text-emerald-400 bg-slate-900 px-2 py-1 rounded border border-slate-800">${t.cmd}</code>
+            </div>
+            <button
+              onclick="closeTipsModal(); runCommandInTerminal(${JSON.stringify(t.cmd).replace(/"/g, '&quot;')})"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 text-xs font-bold shrink-0 transition"
+            >
+              ▶ ${strings.tryInTerm}
+            </button>
+          </div>
+        `).join("");
+      } else if (state.activeTipsTab === "eggs") {
+        body.innerHTML = EASTER_EGGS.map((egg, idx) => {
+          const found = !!state.discoveredEggs[egg.id];
+          return `
+            <div class="bg-slate-950/80 border ${found ? "border-emerald-500/50" : "border-slate-800"} rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-base">${found ? "🐣" : "🥚"}</span>
+                  <h4 class="text-xs sm:text-sm font-bold ${found ? "text-emerald-300" : "text-white"}">${idx + 1}. ${getBilingualText(egg.name)}</h4>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${found ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-slate-400"}">
+                    ${found ? "Discovered ✓" : "Hidden"}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">${getBilingualText(egg.hint)}</p>
+                <code class="inline-block mt-1 font-mono text-xs text-cyan-300 bg-slate-900 px-2 py-1 rounded border border-slate-800">${egg.cmd}</code>
+              </div>
+              <button
+                onclick="closeTipsModal(); runCommandInTerminal(${JSON.stringify(egg.cmd).replace(/"/g, '&quot;')})"
+                class="px-3.5 py-2 rounded-xl bg-cyan-600/20 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-cyan-500/40 text-xs font-bold shrink-0 transition"
+              >
+                ▶ ${strings.tryInTerm}
+              </button>
+            </div>
+          `;
+        }).join("");
+      } else {
+        body.innerHTML = LINUX_QUOTES.map((qObj, idx) => `
+          <div class="bg-slate-950/80 border border-slate-800 hover:border-cyan-500/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[11px] font-bold">#${idx + 1}</span>
+                <span class="text-xs font-bold text-emerald-400">${qObj.author}</span>
+                <span class="text-[11px] text-slate-400">• ${qObj.role}</span>
+              </div>
+              <blockquote class="text-xs sm:text-sm italic text-slate-200 leading-relaxed">
+                “${getBilingualText(qObj.quote)}”
+              </blockquote>
+            </div>
+            <button
+              onclick="closeTipsModal(); runCommandInTerminal(${JSON.stringify(`cowsay -f tux "${qObj.quote.en} — ${qObj.author}"`).replace(/"/g, '&quot;')})"
+              class="px-3.5 py-2 rounded-xl bg-cyan-600/20 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-cyan-500/40 text-xs font-bold shrink-0 transition"
+            >
+              🐧 ${strings.quoteToCowsayBtn}
+            </button>
+          </div>
+        `).join("");
+      }
+    }
+
+    function resetAllProgress() {
+      state.completedLabs = {};
+      state.discoveredEggs = {};
+      localStorage.removeItem("lpi_labs");
+      localStorage.removeItem("lpi_eggs");
+      renderSidebar();
+      updateEggBadgeUI();
+      if (state.viewMode === "learn") renderLessonView();
+      showToast(UI_STRINGS[state.lang].progressResetToast);
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      const textEl = document.getElementById("toastMessage");
+      textEl.textContent = msg;
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 3600);
+    }
+
+    // Mobile Sidebar Handlers
+    const sidebar = document.getElementById("sidebar");
+    const backdrop = document.getElementById("sidebarBackdrop");
+    function openMobileSidebar() {
+      sidebar.classList.remove("-translate-x-full");
+      backdrop.classList.remove("hidden");
+    }
+    function closeMobileSidebar() {
+      sidebar.classList.add("-translate-x-full");
+      backdrop.classList.add("hidden");
+    }
+    document.getElementById("mobileMenuBtn").addEventListener("click", openMobileSidebar);
+    document.getElementById("closeSidebarBtn").addEventListener("click", closeMobileSidebar);
+    backdrop.addEventListener("click", closeMobileSidebar);
+
+    // Boot Application
+    window.addEventListener("DOMContentLoaded", () => {
+      if (state.dualMode) {
+        document.getElementById("dualLangBtn").classList.add("border-emerald-500", "text-emerald-300", "bg-emerald-950/40");
+      }
+      setLanguage(state.lang);
+      updateEggBadgeUI();
+      updatePromptUI();
+      appendTerminalLine("Ubuntu 24.04.1 LTS (LPI Linux Essentials 010-200 Interactive Lab)", "system");
+      appendTerminalLine("Type 'help' for commands — or test secret Easter eggs like 'sl', 'cowsay', 'fortune', 'cmatrix', 'tux'!", "system");
+    });
+  </script>
+</body>
+</html>
